@@ -41,4 +41,4 @@ def test_help_markdown_keeps_lists_apart_from_paragraphs():
     md = gl.help_md("fear_greed", "en")
     assert md.startswith("**Fear & greed (computed)**") and "**What it is**: " in md
     assert "\n\n- momentum" in md and "\n- breadth" in md and "\n\nLabels:" in md
-    assert "****：" in gl.help_md("vix", "zh")
+    assert "**是什么**：" in gl.help_md("vix", "zh")

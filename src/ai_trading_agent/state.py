@@ -13,7 +13,7 @@ from pathlib import Path
 from typing import Any
 
 from . import marketcal as mc
-from .config import ai_trading_agent_HOME
+from .config import RISKAWARE_HOME
 from .types import OrderStatus, Position
 
 
@@ -32,7 +32,7 @@ class PositionMeta:
 class StateStore:
     def __init__(self, broker: str, account: str, root: Path | None = None):
         safe = "".join(ch if ch.isalnum() or ch in "-_" else "_" for ch in f"{broker}-{account}")
-        self.path = (root or ai_trading_agent_HOME / "state") / f"{safe}.json"
+        self.path = (root or RISKAWARE_HOME / "state") / f"{safe}.json"
         self.positions: dict[str, PositionMeta] = {}
         self.pending: list[dict[str, Any]] = []
         self.peak_equity = 0.0

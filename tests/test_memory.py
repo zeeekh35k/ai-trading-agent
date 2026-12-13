@@ -124,7 +124,7 @@ def test_an_omniscient_model_shows_memory(tmp_path):
     assert saved["verdict"] == "contaminated" and saved["data"]["2022"]["prices_sha256"]
     assert len(pd.read_csv(tmp_path / "run" / "answers.csv")) == 40
     assert "Verdict: contaminated" in (tmp_path / "run" / "report.md").read_text(encoding="utf-8")
-    assert "" in (tmp_path / "run" / "report_zh.md").read_text(encoding="utf-8")
+    assert "有记忆" in (tmp_path / "run" / "report_zh.md").read_text(encoding="utf-8")
 
 
 def test_a_model_that_reads_only_the_data_shows_none(tmp_path):

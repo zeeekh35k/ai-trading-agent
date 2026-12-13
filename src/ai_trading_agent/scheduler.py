@@ -22,7 +22,7 @@ from pathlib import Path
 
 LABEL = "io.github.ai-trading-agent"
 CRON_MARK = "# ai_trading_agent-agents"
-WIN_TASK = "ai_trading_agentTradingAgents"
+WIN_TASK = "RiskAwareTradingAgents"
 
 
 def command(workdir: Path, config: Path | None = None, python: str | None = None) -> list[str]:
@@ -56,7 +56,7 @@ def _plist_path() -> Path:
 
 
 def _env() -> dict[str, str]:
-    keep = {k: os.environ[k] for k in ("ai_trading_agent_HOME", "ai_trading_agent_LANG") if os.environ.get(k)}
+    keep = {k: os.environ[k] for k in ("RISKAWARE_HOME", "RISKAWARE_LANG") if os.environ.get(k)}
     keep["PATH"] = os.environ.get("PATH", "/usr/bin:/bin:/usr/sbin:/sbin")
     return keep
 

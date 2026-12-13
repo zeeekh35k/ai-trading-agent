@@ -47,7 +47,7 @@ from zoneinfo import ZoneInfo
 import numpy as np
 
 from ..backtest.engine import Backtester
-from ..config import ai_trading_agent_HOME
+from ..config import RISKAWARE_HOME
 from ..data.events import EventCalendar
 from ..news.history import decision_time
 from ..news.relevance import company_names
@@ -74,7 +74,7 @@ from .experiment import (
 from .periods import DEFAULT_PERIOD, get_period
 
 NY = ZoneInfo("America/New_York")
-SESSIONS_DIR = ai_trading_agent_HOME / "research" / "sessions"
+SESSIONS_DIR = RISKAWARE_HOME / "research" / "sessions"
 
 SYSTEM_PROMPT = (
     "You manage a long-only portfolio of US stocks in a historical simulation. You decide once per step, after "

@@ -12,7 +12,7 @@ from rich.table import Table
 
 app = typer.Typer(no_args_is_help=True, help=(
     "Prompt tests: versioned system-prompt variants, each changing one factor, traded on the frozen periods and "
-    "compared in pairs with the baseline. / prompt ：，，"))
+    "compared in pairs with the baseline. / prompt 测试：每个变体只改一个因素，在冻结时段上交易，和基线配对比较"))
 
 
 def _console():
@@ -32,7 +32,7 @@ def list_cmd(
     show: Optional[str] = typer.Option(None, help="Print the full text of one variant"),
     as_json: bool = typer.Option(False, "--json"),
 ) -> None:
-    """The prompt variants, what each changes, and their SHA-256."""
+    """The prompt variants, what each changes, and their SHA-256. / 所有 prompt 变体、各改了什么、哈希"""
     from . import prompts as P
 
     con = _console()
@@ -53,9 +53,9 @@ def list_cmd(
     if as_json:
         con.print_json(json.dumps(rows))
         return
-    t = Table(title=_L(f"Prompt variants (set {P.SET_VERSION})", f"prompt （ {P.SET_VERSION} ）"))
-    for col, zh in (("Variant", ""), ("Factor", ""), ("What changes", ""), ("News", ""),
-                    ("Every", ""), ("Format", ""), ("SHA-256", "SHA-256")):
+    t = Table(title=_L(f"Prompt variants (set {P.SET_VERSION})", f"prompt 变体（第 {P.SET_VERSION} 版）"))
+    for col, zh in (("Variant", "变体"), ("Factor", "因素"), ("What changes", "改了什么"), ("News", "新闻"),
+                    ("Every", "间隔"), ("Format", "格式"), ("SHA-256", "SHA-256")):
         t.add_column(_L(col, zh), no_wrap=col != "What changes", ratio=1 if col == "What changes" else None)
     for r in rows:
         t.add_row(r["name"], r["factor"], _L(r["about"], r["about_zh"]), str(r["max_news"]), str(r["decide_every"]),
@@ -95,7 +95,7 @@ def run_cmd(
     dry_run: bool = typer.Option(False, "--dry-run", help="Print the plan and the estimate, call no model"),
     check: bool = typer.Option(True, "--check/--no-check", help="Look-ahead check of every run's observations"),
 ) -> None:
-    """Trade every variant on every period and seed, and save one record per run."""
+    """Trade every variant on every period and seed, and save one record per run. / 每个变体在每个时段、每个种子上各跑一次"""
     from . import prompts as P
 
     con = _console()
@@ -116,11 +116,11 @@ def run_cmd(
         raise typer.Exit(2) from exc
     con.print(_L(f"{len(chosen)} variants x {len(st.periods)} periods x {len(sl)} seeds = {est['runs']} runs, "
                  f"{est['calls']:,} model calls",
-                 f"{len(chosen)}  x {len(st.periods)}  x {len(sl)}  = {est['runs']} ，"
-                 f" {est['calls']:,} "))
+                 f"{len(chosen)} 个变体 x {len(st.periods)} 个时段 x {len(sl)} 个种子 = {est['runs']} 次，"
+                 f"共 {est['calls']:,} 次模型调用"))
     if est["tokens"]:
-        con.print(_L(f"Estimated from the pilot: {est['tokens']:,} tokens", f" pilot ：{est['tokens']:,} token")
-                  + (f", ${est['list_price_usd']:.2f}" + _L(" at the given prices", "（）")
+        con.print(_L(f"Estimated from the pilot: {est['tokens']:,} tokens", f"按 pilot 估计：{est['tokens']:,} token")
+                  + (f", ${est['list_price_usd']:.2f}" + _L(" at the given prices", "（按给定价格）")
                      if est["list_price_usd"] is not None else ""))
     if dry_run:
         t = Table()
@@ -134,18 +134,18 @@ def run_cmd(
 
     def show(r: dict) -> None:
         if r.get("skipped"):
-            msg = _L("already done", "")
+            msg = _L("already done", "已有")
         elif r.get("error"):
             msg = f"[red]{escape(r['error'][:200])}[/]"
         else:
-            msg = (f"Sharpe {r.get('sharpe') or 0:.2f}  {_L('return', '')} {(r.get('total_return') or 0) * 100:+.1f}%"
-                   f"  {r.get('steps')} {_L('steps', '')}  {r.get('seconds')} s  "
-                   f"{_L('look-ahead', '')} {r.get('leak_check')}")
+            msg = (f"Sharpe {r.get('sharpe') or 0:.2f}  {_L('return', '收益')} {(r.get('total_return') or 0) * 100:+.1f}%"
+                   f"  {r.get('steps')} {_L('steps', '步')}  {r.get('seconds')} s  "
+                   f"{_L('look-ahead', '防偷看')} {r.get('leak_check')}")
         con.print(f"{r['variant']:<14} {r['period']} s{r['seed']}  {msg}")
 
     lab = P.run_lab(chosen, st, out, workers=workers, check=check, progress=show)
-    con.print(f"{_L('Lab', '')}: {lab}", soft_wrap=True)
-    con.print(_L(f"Next: ai_trading_agent research prompts report {lab}", f"：ai_trading_agent research prompts report {lab}"),
+    con.print(f"{_L('Lab', '实验文件夹')}: {lab}", soft_wrap=True)
+    con.print(_L(f"Next: ai_trading_agent research prompts report {lab}", f"下一步：ai_trading_agent research prompts report {lab}"),
               soft_wrap=True)
 
 
@@ -155,7 +155,7 @@ def report_cmd(
     site: Optional[Path] = typer.Option(None, help="Also write the website's data file here"),
     as_json: bool = typer.Option(False, "--json"),
 ) -> None:
-    """Paired comparisons with the baseline: intervals, p-values, Holm correction."""
+    """Paired comparisons with the baseline: intervals, p-values, Holm correction. / 和基线配对比较，给区间和校正后的 p 值"""
     from .prompt_report import report
 
     con = _console()
@@ -168,7 +168,7 @@ def report_cmd(
         con.print_json(json.dumps({k: v for k, v in r.items() if k != "runs"}, default=str))
         return
     con.print((Path(lab) / "prompts.md").read_text(encoding="utf-8"))
-    con.print(f"{_L('Files', '')}: {Path(lab) / 'prompts.json'}, prompts.md, prompts.png"
+    con.print(f"{_L('Files', '文件')}: {Path(lab) / 'prompts.json'}, prompts.md, prompts.png"
               + (f", {site}" if site else ""), soft_wrap=True)
 
 
@@ -182,7 +182,7 @@ def board_cmd(
                                               "the option; needed when two labs test the same model)"),
     title_zh: Optional[list[str]] = typer.Option(None, help="The same titles in Chinese"),
 ) -> None:
-    """Combine labs (one model each) into the website's prompt board."""
+    """Combine labs (one model each) into the website's prompt board. / 把几个模型的实验合成网站上的 prompt 榜"""
     from itertools import zip_longest
 
     from .prompt_report import board
@@ -194,10 +194,10 @@ def board_cmd(
     except (ValueError, FileNotFoundError) as exc:
         con.print(f"[red]{escape(str(exc))}[/]")
         raise typer.Exit(2) from exc
-    con.print(_L(f"{len(out['boards'])} boards", f"{len(out['boards'])} ") + f" -> {site}", soft_wrap=True)
+    con.print(_L(f"{len(out['boards'])} boards", f"{len(out['boards'])} 个模型的榜") + f" -> {site}", soft_wrap=True)
     ac = out.get("across_models")
     if ac:
-        t = Table(title=_L("Across models: vs the baseline", "："))
+        t = Table(title=_L("Across models: vs the baseline", "跨模型：和基线比"))
         for col in ("variant", "Δ Sharpe", "95% CI", "p (Holm)", "Δ return", "wins", "verdict"):
             t.add_column(col)
         for v in ac["variants"]:

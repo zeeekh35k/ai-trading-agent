@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AI Trading Agent · 登录 Log in</title>
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="theme-color" content="#0a0e13">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -41,12 +42,17 @@ button:disabled{opacity:.6}
 </head>
 <body>
 <main>
+  <div class="brand"><img src="/phone-icon-192.png" alt=""><div><b>AI Trading Agent</b><span>风险感知交易智能体</span></div></div>
+  <p>输入电脑上看板「手机」页显示的访问码（或在电脑上运行 <code>ai_trading_agent phone</code>）。这台设备只需登录一次。
     <span class="en">Enter the access code shown on your computer on the dashboard's Phone page (or run <code>ai_trading_agent phone</code> there). Once per device.</span></p>
   <form id="f" autocomplete="off">
+    <label for="code">访问码 · Access code</label>
     <input id="code" name="code" inputmode="text" autocapitalize="characters" autocorrect="off" spellcheck="false"
            maxlength="12" placeholder="XXXX-XXXX" required>
+    <button id="go" type="submit">登录 · Log in</button>
     <div id="msg" role="status"></div>
   </form>
+  <div class="foot">登录后，iPhone：Safari → 分享 → 添加到主屏幕；Android：Chrome → ⋮ → 添加到主屏幕。<br>
     After logging in, iPhone: Safari → Share → Add to Home Screen; Android: Chrome → ⋮ → Add to Home screen.</div>
 </main>
 <script>
@@ -56,6 +62,10 @@ button:disabled{opacity:.6}
       btn = document.getElementById('go'), msg = document.getElementById('msg');
   var next = new URLSearchParams(location.search).get('next') || '/';
   var ERR = {
+    wrong_code: '访问码不对 · Wrong access code',
+    too_many: '试错太多次，请 {s} 秒后再试 · Too many tries, wait {s} s',
+    off: '电脑上的手机访问已关闭 · Phone access is off on the computer',
+    net: '连不上电脑上的看板 · Cannot reach the dashboard on the computer'
   };
   function send() {
     btn.disabled = true; msg.textContent = '';

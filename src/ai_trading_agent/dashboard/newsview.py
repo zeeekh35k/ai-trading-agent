@@ -43,7 +43,7 @@ def trade_picks(trades: pd.DataFrame | None, symbols: list[str], lang: str = "en
         label = f"{fill:%Y-%m-%d} · {row.get('side', '')} {sym}" + (f" · {reason}" if reason else "")
         if count is not None:
             n = count(sym, decided)
-            label += _l(lang, f" · {n} news" if n else " · no news", f" · {n} " if n else " · ")
+            label += _l(lang, f" · {n} news" if n else " · no news", f" · {n} 条新闻" if n else " · 没有新闻")
         out.setdefault(label, (sym, decided))
         if len(out) >= limit:
             break
@@ -79,11 +79,11 @@ def story_rows(report: Any, lang: str = "en", limit: int = 60) -> list[dict[str,
         for it in c.items:
             shown.setdefault(lx.normalize_publisher(it.publisher), it.publisher)
         rows.append({
-            _l(lang, "New York time", ""): when.astimezone(mc.NY).strftime("%m-%d %H:%M") if when else "",
-            _l(lang, "Status", ""): status,
-            _l(lang, "Sentiment", ""): round(c.sentiment, 2),
-            _l(lang, "Headline", ""): c.headline,
-            _l(lang, "Sources", ""): ", ".join(shown.get(p, p) for p in c.publishers[:5]),
-            _l(lang, "Flags", ""): flags,
+            _l(lang, "New York time", "美东时间"): when.astimezone(mc.NY).strftime("%m-%d %H:%M") if when else "",
+            _l(lang, "Status", "状态"): status,
+            _l(lang, "Sentiment", "情绪"): round(c.sentiment, 2),
+            _l(lang, "Headline", "标题"): c.headline,
+            _l(lang, "Sources", "来源"): ", ".join(shown.get(p, p) for p in c.publishers[:5]),
+            _l(lang, "Flags", "风险"): flags,
         })
     return rows

@@ -1,34 +1,40 @@
+<img src="docs/assets/banner.svg" alt="AI Trading Agent - stock screener, stock scanner, stock picker" width="100%">
+
 # AI Trading Agent
+
+[**English**](README.md) | [**中文说明**](README_zh.md) | [**Website**](https://zeeekh35k.github.io/ai-trading-agent/) | [**Quick start**](#install) | [**Commands**](#what-it-does) | [**MCP**](#mcp-server) | [**Screenshot**](#stock-scanner)
+
+[![CI](https://github.com/zeeekh35k/ai-trading-agent/actions/workflows/ci.yml/badge.svg)](https://github.com/zeeekh35k/ai-trading-agent/actions/workflows/ci.yml)
+[![Python](https://img.shields.io/badge/python-3.10%2B-3776ab)](https://www.python.org/)
+[![License](https://img.shields.io/badge/license-MIT-3da639)](LICENSE)
+[![MCP](https://img.shields.io/badge/MCP-stdio%20server-8b5cf6)](#mcp-server)
+[![Docker](https://img.shields.io/badge/docker-ready-2496ed)](docker)
+[![Docs](https://img.shields.io/badge/docs-6%20pages-38bdf8)](https://zeeekh35k.github.io/ai-trading-agent/)
 
 **AI trading agent for US stocks.** One CLI that screens, scans, picks and
 backtests — a stock scanner and a stock picker on top of a risk-aware trading
 engine, with an MCP server so Claude Code, Cursor and Codex can drive it.
-
-[**English**](README.md) | [**中文说明**](README_zh.md) | [**Website**](https://zeeekh35k.github.io/ai-trading-agent/)
 
 ```bash
 pip install ai-trading-agent
 ait screen --universe megacap --preset momentum -n 10
 ```
 
-```
-Stock scanner - momentum - top 8
-+-----------------------------------------------------------------------------+
-| # | Symbol | Score |   Close |    1d |    3m |    6m |   Vol |   DollarVol |
-|---+--------+-------+---------+-------+-------+-------+-------+-------------|
-| 1 | DIS    |  1.13 |  131.70 | -0.5% | 21.3% | 32.7% | 23.3% | $1,422,507,238 |
-| 2 | V      |  0.94 |  429.40 | -0.3% | 14.6% | 33.7% | 22.7% | $2,887,456,102 |
-| 3 | LLY    |  0.91 | 1374.86 |  0.4% | 20.9% | 21.7% | 30.6% | $4,435,823,901 |
-+-----------------------------------------------------------------------------+
-```
+## Stock scanner
+
+<img src="docs/assets/screenshot.svg" alt="Stock scanner output" width="100%">
+
+Real output, 2026-12-13, `yfinance` data. Every row carries its factor score and
+the filters that let it through are printed above the table.
 
 ## What it does
 
 | Command | What you get |
 |---|---|
 | `ait screen` | Stock screener: rank a US universe on momentum, trend, stability, liquidity and reversal |
-| `ait scan` | Stock scanner: same engine, its own verb |
+| `ait scan-factors` | Stock scanner: same engine, its own verb |
 | `ait pick` | Stock picker: only the top N symbols, one per line |
+| `ait scan` | Today's signals for the watchlist (no account needed) |
 | `ait regime` | Market regime: VIX, term structure, fear & greed, breadth, FOMC/CPI windows |
 | `ait agents` | Paper-trading agents that run every trading day |
 | `ait research` | Point-in-time 2026 dataset, look-ahead checks, strategy experiments |
@@ -73,7 +79,6 @@ Tradier, tastytrade, Public, Futu/moomoo, Tiger and Longbridge — installed as
 extras so the base package stays light.
 
 ```bash
-pip install "ai-trading-agent[alpaca]"     # Alpaca
 pip install "ai-trading-agent[ibkr]"       # Interactive Brokers
 pip install "ai-trading-agent[all]"        # every adapter
 ```
@@ -108,6 +113,10 @@ ait --help
 
 Python 3.10+. Core dependencies: pandas, numpy, yfinance, requests, typer,
 rich, pydantic, mcp.
+
+## Chinese
+
+完整中文说明见 [README_zh.md](README_zh.md)。CLI 也支持 `--lang zh`。
 
 ## License
 

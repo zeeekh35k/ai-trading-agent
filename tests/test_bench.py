@@ -18,6 +18,8 @@ from ai_trading_agent.research.experiment import Experiment
 from .conftest import needs_news, news_file
 
 REAL_NEWS = news_file("news_2026.jsonl.gz")
+if not REAL_NEWS.exists():
+    pytest.skip('news bundle not shipped in this distribution', allow_module_level=True)
 ROOT = Path(__file__).resolve().parent.parent
 WINDOW = (date(2026, 2, 2), date(2026, 4, 30))
 

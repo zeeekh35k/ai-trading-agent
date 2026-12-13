@@ -212,7 +212,7 @@ def test_strict_schema_falls_back_to_json_object(monkeypatch):
 def test_parse_ignores_text_after_the_object():
     from ai_trading_agent.llm.openai_compat import parse_json_object
 
-    looped = '{"bull_case": "x", "adjustment": 0.05, "veto": false} final.}.} final.}.} } } }'
+    looped = '{"bull_case": "x", "adjustment": 0.05, "veto": false} final.}马会.} final.}马会.} } } }'
     assert parse_json_object(looped) == {"bull_case": "x", "adjustment": 0.05, "veto": False}
     assert parse_json_object('Sure! ```json\n{"a": 1}\n``` done') == {"a": 1}
     assert parse_json_object("no json here") is None

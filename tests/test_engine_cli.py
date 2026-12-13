@@ -96,7 +96,7 @@ def test_cli_synthetic_backtest_in_chinese(tmp_path, monkeypatch):
                               "2020-01-01", "--end", "2021-06-30", "--compare", "buy_and_hold", "--out",
                               str(tmp_path / "bt")])
     assert res.exit_code == 0, res.output
-    assert "" in res.output
+    assert "回测" in res.output
     assert list((tmp_path / "bt").glob("backtest-*.html"))
 
 

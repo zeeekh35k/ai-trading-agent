@@ -8,7 +8,7 @@ logged in to.
 Each review starts the tool once in an empty temporary folder, with its tools switched off where the tool allows
 it, and asks for the same strict JSON schema as the API providers. The tools add their own system prompts, so a
 review is slower (5 to 20 seconds) and uses more of your plan's quota than an API call; nothing is billed per
-token. Set ``ai_trading_agent_CLAUDE_CLI``, ``ai_trading_agent_CODEX_CLI`` or ``ai_trading_agent_GEMINI_CLI`` (or ``llm.command``) to
+token. Set ``RISKAWARE_CLAUDE_CLI``, ``RISKAWARE_CODEX_CLI`` or ``RISKAWARE_GEMINI_CLI`` (or ``llm.command``) to
 use a different executable or a wrapper script.
 """
 
@@ -30,7 +30,7 @@ from .openai_compat import parse_json_object
 log = logging.getLogger(__name__)
 
 KINDS = ("claude-cli", "codex-cli", "gemini-cli")
-ENV = {"claude-cli": "ai_trading_agent_CLAUDE_CLI", "codex-cli": "ai_trading_agent_CODEX_CLI", "gemini-cli": "ai_trading_agent_GEMINI_CLI"}
+ENV = {"claude-cli": "RISKAWARE_CLAUDE_CLI", "codex-cli": "RISKAWARE_CODEX_CLI", "gemini-cli": "RISKAWARE_GEMINI_CLI"}
 
 
 def default_command(kind: str) -> str:

@@ -45,7 +45,7 @@ from zoneinfo import ZoneInfo
 import numpy as np
 import pandas as pd
 
-from ..config import ai_trading_agent_HOME, NewsConfig
+from ..config import RISKAWARE_HOME, NewsConfig
 from ..news import lexicon as lx
 from ..news.files import missing_message
 from ..news.history import NewsArchive, PointInTimeNews, decision_time
@@ -57,8 +57,8 @@ from .periods import PERIODS, get_period
 log = logging.getLogger(__name__)
 NY = ZoneInfo("America/New_York")
 
-FACTORS_DIR = ai_trading_agent_HOME / "research" / "factors"
-SCORES_DIR = ai_trading_agent_HOME / "research" / "headline_scores"
+FACTORS_DIR = RISKAWARE_HOME / "research" / "factors"
+SCORES_DIR = RISKAWARE_HOME / "research" / "headline_scores"
 NO_LOCAL_NEWS = Path(__file__).resolve().parent / "data" / "_no_local_news"  # never exists: headline files only
 
 HORIZONS = (1, 5, 20)
@@ -85,53 +85,53 @@ class FactorSpec:
 
 
 NEWS_FACTORS: dict[str, FactorSpec] = {f.name: f for f in (
-    FactorSpec("headlines", "Headline count", "",
-               "headlines published since the previous close", ""),
-    FactorSpec("attention", "Attention anomaly", "",
+    FactorSpec("headlines", "Headline count", "标题数",
+               "headlines published since the previous close", "上一个收盘以来发布的标题数"),
+    FactorSpec("attention", "Attention anomaly", "关注度异常",
                "log((1 + today's headlines) / (1 + their mean over the 20 trading days before))",
-               "log((1 + ) / (1 +  20 ))"),
-    FactorSpec("sentiment", "Lexicon sentiment", "",
+               "log((1 + 今天的标题数) / (1 + 之前 20 个交易日的平均标题数))"),
+    FactorSpec("sentiment", "Lexicon sentiment", "词典情绪分",
                "mean lexicon score of today's headlines, opinion pieces left out; stocks without news are not ranked",
-               "，；", expected=1),
-    FactorSpec("news_score", "Verified news score", "",
+               "今天标题的词典情绪分均值，不算观点文章；没有新闻的股票不参与排序", expected=1),
+    FactorSpec("news_score", "Verified news score", "核验后的新闻分",
                "the score the agents read: stories of the last 72 hours, clustered, weighted by confirmation and "
                "age; stocks without news in those 72 hours are not ranked",
-               "： 72 ，；72 ",
+               "智能体读到的新闻分：最近 72 小时的故事，聚类后按确认程度和时间加权；72 小时内没有新闻的股票不参与排序",
                expected=1),
-    FactorSpec("confirmed", "Confirmed stories", "",
+    FactorSpec("confirmed", "Confirmed stories", "已确认的故事",
                "stories of the last 72 hours backed by an SEC filing, the company's release or two independent outlets",
-               " 72  SEC 、"),
-    FactorSpec("single_source", "Single-source stories", "",
-               "stories of the last 72 hours from a single outlet", " 72 "),
-    FactorSpec("red_flags", "Red flags", "",
+               "最近 72 小时里有 SEC 文件、公司自己的新闻稿或两家独立媒体支撑的故事数"),
+    FactorSpec("single_source", "Single-source stories", "单一来源的故事",
+               "stories of the last 72 hours from a single outlet", "最近 72 小时里只有一家媒体报道的故事数"),
+    FactorSpec("red_flags", "Red flags", "风险红旗",
                "distinct red flags (fraud, probes, guidance cuts, recalls, ...) in the last 72 hours",
-               " 72 （、、、）", expected=-1),
-    FactorSpec("earnings_8k", "Earnings 8-K", " 8-K",
+               "最近 72 小时出现的不同风险红旗数（欺诈、调查、下调指引、召回等）", expected=-1),
+    FactorSpec("earnings_8k", "Earnings 8-K", "财报 8-K",
                "an 8-K with Item 2.02 (results of operations) filed since the previous close; 2026 only",
-               " Item 2.02（） 8-K； 2026 "),
-    FactorSpec("novelty", "Novelty", "",
+               "上一个收盘以来提交了带 Item 2.02（经营业绩）的 8-K；只有 2026 年有"),
+    FactorSpec("novelty", "Novelty", "新颖度",
                "1 minus the mean overlap of today's headlines with those of the 5 trading days before (company "
-               "names removed)", "1  5 （）"),
-    FactorSpec("co_mentions", "Co-mentions", "",
+               "names removed)", "1 减去今天标题和之前 5 个交易日标题的平均重合度（去掉公司名）"),
+    FactorSpec("co_mentions", "Co-mentions", "共同提及",
                "mean number of other covered companies named in today's headlines",
-               ""),
-    FactorSpec("llm_sentiment", "LLM sentiment", "LLM ",
+               "今天的标题平均还点名了几家其他覆盖的公司"),
+    FactorSpec("llm_sentiment", "LLM sentiment", "LLM 情绪分",
                "mean score from -1 to 1 that a language model gave today's headlines (with --llm); stocks without "
                "news are not ranked",
-               " -1  1 （ --llm ）；", expected=1),
+               "语言模型给今天每条标题打的 -1 到 1 分的均值（加 --llm 时才有）；没有新闻的股票不参与排序", expected=1),
 )}
 PRICE_FACTORS: dict[str, FactorSpec] = {f.name: f for f in (
-    FactorSpec("momentum", "Momentum 12-1", "（12-1 ）",
-               "total return from 252 to 21 trading days before", "252  21 ",
+    FactorSpec("momentum", "Momentum 12-1", "动量（12-1 个月）",
+               "total return from 252 to 21 trading days before", "252 到 21 个交易日之前的全收益",
                family="price", expected=1),
-    FactorSpec("reversal", "Reversal, 1 week", "（1 ）",
-               "minus the total return of the last 5 trading days", " 5 ",
+    FactorSpec("reversal", "Reversal, 1 week", "反转（1 周）",
+               "minus the total return of the last 5 trading days", "最近 5 个交易日全收益的相反数",
                family="price", expected=1),
-    FactorSpec("reversal_1d", "Reversal, 1 day", "（1 ）",
+    FactorSpec("reversal_1d", "Reversal, 1 day", "反转（1 天）",
                "minus the day's own total return, which already holds the reaction to the day's news",
-               "（）", family="price", expected=1),
-    FactorSpec("low_vol", "Low volatility", "",
-               "minus the standard deviation of the last 60 daily returns", " 60 ",
+               "当天全收益的相反数（当天的涨跌已经反映了当天的新闻）", family="price", expected=1),
+    FactorSpec("low_vol", "Low volatility", "低波动",
+               "minus the standard deviation of the last 60 daily returns", "最近 60 个日收益标准差的相反数",
                family="price", expected=1),
 )}
 ALL_FACTORS = {**NEWS_FACTORS, **PRICE_FACTORS}
@@ -1194,23 +1194,23 @@ TEXT = {
         "n_a": "n/a",
     },
     "zh": {
-        "title": "", "verdicts": "", "factor": "", "verdict": "",
-        "useful": "", "weak": "", "noise": "", "why": "",
-        "pooled_1": "IC，1 （t）", "pooled_5": "IC，5 （t）", "pooled_20": "IC，20 （t）",
-        "controls": "（t）", "join": "",
-        "pub_open": "，", "cal_close": "，",
-        "pub_close": "，", "cal_open": "，",
-        "leak": "（t）", "by_period": "（1 ）", "pooled": "",
-        "groups": "，1 ", "groups_note": "， bp",
-        "spread": "Q5-Q1（t）", "turnover": "", "breakeven": "",
-        "decay": "：k  IC", "regimes": "（1  IC）",
-        "RISK_ON": "", "NEUTRAL": "", "UNCERTAIN": "", "RISK_OFF": "",
-        "price": "（）", "how": "", "days": "",
-        "ic_axis": "1  IC（，95% ）", "period": "",
-        "honest": "，（）", "shortcut": "，（）",
-        "cum_axis": " IC ", "group_axis": "（bp）",
-        "lag_axis": "", "decay_axis": " IC", "alignment_axis": "1  IC",
-        "n_a": "",
+        "title": "新闻因子", "verdicts": "结论", "factor": "因子", "verdict": "结论",
+        "useful": "有用", "weak": "弱", "noise": "噪音", "why": "原因",
+        "pooled_1": "IC，1 天（t）", "pooled_5": "IC，5 天（t）", "pooled_20": "IC，20 天（t）",
+        "controls": "控制价格因子后的斜率（t）", "join": "按日历日期对齐和按发布时间对齐",
+        "pub_open": "按发布时间，次日开盘", "cal_close": "按日历日期，收盘到收盘",
+        "pub_close": "按发布时间，收盘到收盘", "cal_open": "按日历日期，次日开盘",
+        "leak": "虚增（t）", "by_period": "分时段（1 天）", "pooled": "合并",
+        "groups": "五分组，1 天", "groups_note": "每天相对当天参与排序股票均值的收益，单位 bp",
+        "spread": "Q5-Q1（t）", "turnover": "最高组换手", "breakeven": "盈亏平衡成本",
+        "decay": "衰减：k 天后那一天收益的 IC", "regimes": "市场状态（1 天 IC）",
+        "RISK_ON": "风险偏好", "NEUTRAL": "中性", "UNCERTAIN": "不确定", "RISK_OFF": "避险",
+        "price": "价格因子（对照）", "how": "计算方法", "days": "天",
+        "ic_axis": "1 天平均秩 IC（合并，95% 区间）", "period": "时段",
+        "honest": "按发布时间，次日开盘（能交易到的）", "shortcut": "按日历日期，收盘到收盘（捷径）",
+        "cum_axis": "每日秩 IC 累计", "group_axis": "相对当天均值的收益（bp）",
+        "lag_axis": "决策日到那一天收益之间隔的天数", "decay_axis": "平均秩 IC", "alignment_axis": "1 天平均秩 IC",
+        "n_a": "无",
     },
 }
 VERDICT_ORDER = {"useful": 0, "weak": 1, "noise": 2}
@@ -1261,9 +1261,9 @@ def markdown_report(study: FactorStudy, lang: str = "en") -> str:
     lines = [f"# {T['title']}: {', '.join(study.periods)}", ""]
     head = headline_numbers(study)
     if lang == "zh":
-        lines.append(f"、（ 16:00， 13:00），"
-                     f"，。{len(news)} ： {len(head['verdicts']['useful'])} ，"
-                     f" {len(head['verdicts']['weak'])} ， {len(head['verdicts']['noise'])} 。")
+        lines.append(f"每个交易日、每只股票的新闻特征只用当天收盘（纽约时间 16:00，提前收盘日 13:00）之前发布的新闻，"
+                     f"收益从次日开盘算起，用全收益价格。{len(news)} 个新闻因子里：有用 {len(head['verdicts']['useful'])} 个，"
+                     f"弱 {len(head['verdicts']['weak'])} 个，噪音 {len(head['verdicts']['noise'])} 个。")
     else:
         lines.append(f"Each stock's news features on each trading day use only items published before that day's close "
                      f"(16:00 New York, 13:00 on early-close days); returns start at the next open, on total-return "
@@ -1273,8 +1273,8 @@ def markdown_report(study: FactorStudy, lang: str = "en") -> str:
     if inf:
         a, b = inf["calendar_close"], inf["publication_open"]
         if lang == "zh":
-            lines.append(f"，{_label(inf['factor'], 'zh')} 1  IC  {a['mean_ic']:+.4f}（t = {a['t']:.2f}），"
-                         f" {a['spread_bp']:+.1f} bp； {b['mean_ic']:+.4f}（t = {b['t']:.2f}），"
+            lines.append(f"按日历日期对齐时，{_label(inf['factor'], 'zh')}的 1 天秩 IC 是 {a['mean_ic']:+.4f}（t = {a['t']:.2f}），"
+                         f"多空每天 {a['spread_bp']:+.1f} bp；按发布时间对齐只有 {b['mean_ic']:+.4f}（t = {b['t']:.2f}），"
                          f"{b['spread_bp']:+.1f} bp。")
         else:
             lines.append(f"Joined by calendar date, {_label(inf['factor'], 'en').lower()} has a 1-day rank IC of "
@@ -1304,9 +1304,9 @@ def markdown_report(study: FactorStudy, lang: str = "en") -> str:
         lines.append(f"| {_label(n, lang)} | {' | '.join(cells)} | {_ic(leak)} |")
     moved = {p: c.get("moved_by_calendar_join", {}) for p, c in study.coverage.items()}
     if lang == "zh":
-        lines += ["", "：1  IC（t），（， bp）。「，」："
-                      "，。 = 「，」。"
-                      "：" +
+        lines += ["", "每格：1 天秩 IC（t），多空价差（最高组减最低组，每天 bp）。只有「按日历日期，收盘到收盘」读到了还没发布的新闻："
+                      "收盘后发布的标题被记在当天那一行，而收益从当天收盘算起。虚增 = 这一格减去「按发布时间，收盘到收盘」。"
+                      "日历日期对齐把这些比例的新闻提前了一个交易日：" +
                   "；".join(f"{p}：" + "，".join(f"{k} {v:.0%}" for k, v in m.items()) for p, m in moved.items()) + "。"]
     else:
         lines += ["", "Each cell: 1-day rank IC (t), and the long-short spread (top group minus bottom group, bp a day). "
@@ -1345,17 +1345,17 @@ def markdown_report(study: FactorStudy, lang: str = "en") -> str:
     lines += ["", f"## {T['how']}", ""]
     if lang == "zh":
         lines += [
-            "- ：（ 16:00， 13:00）；「」"
-            "。、",
-            "- ：， h （h = 1、5、20）。",
-            "-  IC： Spearman ， 10 ；t  Newey-West（h ）。 =  IC 。",
-            "- ：，；。",
-            "- ：（12-1）、1 、1 、60 （ IC），"
-            "（Fama-MacBeth ， 1  bp）。",
-            f"- ： |t| ≥ {T_USEFUL:g}（1  5 ），， |t| ≥ 2。"
-            f"： |t| ≥ {T_USEFUL:g} 。： |t|  {T_USEFUL:g}。 `verdict()` ，"
-            "。",
-            "- ：（）， bp 。"
+            "- 特征：每个交易日收盘（纽约 16:00，提前收盘日 13:00）之前发布的新闻；「上一个收盘以来」的新闻按发布时间归到第一个"
+            "在它之后的收盘。核验后的新闻分、已确认 / 单一来源、风险红旗来自和实盘相同的 72 小时报告（`news.verify`）。",
+            "- 收益：全收益价格，从决策日的下一个开盘到 h 个交易日后的开盘（h = 1、5、20）。",
+            "- 秩 IC：每天在股票之间算 Spearman 相关，至少 10 只股票；t 值用 Newey-West（h 阶滞后）。合并 = 三个时段的每日 IC 接起来。",
+            "- 五分组：每天按因子排序分五组，相同的值留在同一组；收益减去当天参与排序股票的均值。",
+            "- 控制价格因子：每天把因子的秩对动量（12-1）、1 周反转、1 天反转、60 天低波动回归取残差（残差 IC），以及收益对标准化后的"
+            "因子和这四个因子的横截面回归（Fama-MacBeth 斜率，每 1 个标准差多少 bp）。",
+            f"- 有用：合并 |t| ≥ {T_USEFUL:g}（1 天或 5 天），每个时段的符号一致，控制价格因子后斜率同号且 |t| ≥ 2。"
+            f"弱：合并 |t| ≥ {T_USEFUL:g} 但不满足后两条。噪音：两个周期合并 |t| 都小于 {T_USEFUL:g}。规则写在 `verdict()` 里，"
+            "对每个因子都一样。",
+            "- 盈亏平衡成本：每天按最高组和最低组做多空（往赚钱的方向），每边成交成本到多少 bp 时扣完收益。"
         ]
     else:
         lines += [
@@ -1394,14 +1394,14 @@ def markdown_report(study: FactorStudy, lang: str = "en") -> str:
 
 def _why_zh(v: dict[str, Any]) -> str:
     if v.get("verdict") == "useful":
-        return " |t| ≥ 2，，"
+        return "合并 |t| ≥ 2，各时段符号一致，控制价格因子后仍显著"
     if v.get("verdict") == "noise":
-        return "1  5  |t|  2"
+        return "1 天和 5 天的合并 |t| 都小于 2"
     parts = []
     if "sign changes" in v.get("why", ""):
-        parts.append("")
+        parts.append("各时段符号不一致")
     if "absorb" in v.get("why", ""):
-        parts.append("、")
+        parts.append("被动量、反转和低波动吸收")
     return "；".join(parts)
 
 
@@ -1544,7 +1544,7 @@ def _chart_cumulative(study: FactorStudy, path: Path, lang: str) -> None:
         ax.xaxis.set_major_locator(mdates.MonthLocator(bymonth=(1, 4, 7, 10)))
         # month numbers by hand: "%-m" (no leading zero) does not exist on Windows
         ax.xaxis.set_major_formatter(mdates.DateFormatter("%b") if lang != "zh" else
-                                     FuncFormatter(lambda x, _pos: f"{mdates.num2date(x).month}"))
+                                     FuncFormatter(lambda x, _pos: f"{mdates.num2date(x).month}月"))
         ax.tick_params(axis="x", labelsize=8)
         _style(ax)
     axes[0][0].set_ylabel(f"{T['cum_axis']}: {_label(lead, lang)}", fontsize=9)

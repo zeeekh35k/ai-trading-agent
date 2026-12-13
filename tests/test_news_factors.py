@@ -238,7 +238,7 @@ def test_the_study_tests_each_factor_and_compares_the_joins(study, tmp_path):
     assert data["coverage"]["2026"]["dataset"]["news"]
     md = (folder / "factors.md").read_text(encoding="utf-8")
     assert "Calendar date against publication time" in md and "Lexicon sentiment" in md
-    assert "" in (folder / "factors_zh.md").read_text(encoding="utf-8")
+    assert "按日历日期对齐和按发布时间对齐" in (folder / "factors_zh.md").read_text(encoding="utf-8")
     for name in ("ic", "alignment", "cumulative", "groups", "decay"):
         for lg in ("en", "zh"):
             assert (folder / f"{name}_{lg}.png").read_bytes()[:8] == b"\x89PNG\r\n\x1a\n"

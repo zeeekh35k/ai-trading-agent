@@ -41,7 +41,7 @@ import pandas as pd
 
 from ..backtest import metrics as M
 from ..backtest.engine import Backtester, BacktestResult, describe_costs
-from ..config import ai_trading_agent_HOME, AppConfig, BacktestConfig, ExecutionConfig
+from ..config import RISKAWARE_HOME, AppConfig, BacktestConfig, ExecutionConfig
 from ..data.events import EventCalendar
 from ..news.files import missing_message
 from ..news.history import NY, NewsArchive, PointInTimeNews, decision_time
@@ -58,7 +58,7 @@ from .periods import DEFAULT_PERIOD, get_period
 
 log = logging.getLogger(__name__)
 
-RUNS_DIR = ai_trading_agent_HOME / "research" / "runs"
+RUNS_DIR = RISKAWARE_HOME / "research" / "runs"
 CASH_VEHICLES = {"SGOV", "BIL", "SHV"}
 KEY_METRICS = ["total_return", "cagr", "volatility", "sharpe", "sortino", "max_drawdown", "calmar", "win_rate",
                "profit_factor", "round_trips", "avg_holding_days", "turnover", "avg_exposure"]

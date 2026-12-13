@@ -69,7 +69,7 @@ def equity_chart(results: list[BacktestResult], lang: str = "en") -> str:
     for i, r in enumerate(results):
         ax.plot(r.equity.index, r.equity.values, color=PALETTE[i % len(PALETTE)], lw=1.7, label=r.strategy)
     ax.set_title(i18n.t("bt.equity", lang) + "  (shading: green risk-on, yellow uncertain, red risk-off)"
-                 if lang == "en" else i18n.t("bt.equity", lang) + "（：= = =）", fontsize=11)
+                 if lang == "en" else i18n.t("bt.equity", lang) + "（底色：绿=偏多 黄=不确定 红=避险）", fontsize=11)
     ax.grid(alpha=0.25)
     ax.legend(loc="upper left", frameon=False)
     ax.yaxis.set_major_formatter(matplotlib.ticker.FuncFormatter(lambda v, _: f"${v / 1000:,.0f}k"))

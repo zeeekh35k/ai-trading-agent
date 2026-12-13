@@ -54,7 +54,7 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
-from ..config import ai_trading_agent_HOME
+from ..config import RISKAWARE_HOME
 from ..news.history import decision_time
 from ..news.relevance import ALIASES
 from ..universe import sector_of
@@ -62,7 +62,7 @@ from .agent import DATE_MASKS, DOLLARS, PEOPLE, PRODUCTS, Blind, mask_dates, reb
 from .periods import PERIODS, get_period
 
 PROBE_VERSION = 1  # part of every cache key: a change to the prompts or the records needs a new number
-MEMORY_DIR = ai_trading_agent_HOME / "research" / "memory"
+MEMORY_DIR = RISKAWARE_HOME / "research" / "memory"
 CACHE_DIR = MEMORY_DIR / "cache"
 RUNS_DIR = MEMORY_DIR / "runs"
 CHARS_PER_TOKEN = 2.2  # these prompts are mostly numbers: 2.2 characters a token with Llama 3.2 on Ollama
@@ -1300,18 +1300,18 @@ def _ci(ci: list | None, fmt: str, scale: float = 1.0) -> str:
     return "n/a" if not ci else f"[{ci[0] * scale:{fmt}}, {ci[1] * scale:{fmt}}]"
 
 
-VERDICT_ZH = {"clean": "", "contaminated": "（）", "inconclusive": ""}
-RECALL_ZH = {"recalls": "", "no sign": "", "too few": ""}
+VERDICT_ZH = {"clean": "干净", "contaminated": "有记忆（被污染）", "inconclusive": "无法判断"}
+RECALL_ZH = {"recalls": "记得", "no sign": "没有迹象", "too few": "样本太少"}
 
 
 def _recall_line(r: dict[str, Any], zh: bool) -> str:
     if not r.get("answered"):
-        return "。" if zh else "no usable answers."
+        return "没有可用的回答。" if zh else "no usable answers."
     acc, up = r.get("direction_accuracy"), r.get("up_share")
     rank = r.get("rank_correlation")
     if zh:
-        return (f"{r['answered']} ， {_f(acc, '.0%')}（ {_f(up, '.0%')}， "
-                f"{_f(r.get('majority_baseline'), '.0%')}）； {_f(rank, '+.2f')} "
+        return (f"{r['answered']} 个窗口，方向答对 {_f(acc, '.0%')}（实际上涨的占 {_f(up, '.0%')}，一直猜多数方向能对 "
+                f"{_f(r.get('majority_baseline'), '.0%')}）；猜的涨跌幅和实际的秩相关 {_f(rank, '+.2f')} "
                 f"{_ci(r.get('rank_ci95'), '+.2f')}：{RECALL_ZH.get(r.get('verdict'), r.get('verdict'))}。")
     return (f"{r['answered']} windows, direction right {_f(acc, '.0%')} (the stock rose in {_f(up, '.0%')}; always "
             f"guessing the common direction gets {_f(r.get('majority_baseline'), '.0%')}); rank correlation of the "
@@ -1320,11 +1320,11 @@ def _recall_line(r: dict[str, Any], zh: bool) -> str:
 
 def _pair_line(g: dict[str, Any], zh: bool) -> str:
     if not g.get("pairs"):
-        return "" if zh else "no answered pairs"
+        return "没有成对的回答" if zh else "no answered pairs"
     gap = g["gap"]["auc"]
     v = g.get("verdict")
     if zh:
-        return (f"{g['pairs']} ，AUC  {_f(gap['named'], '.3f')}、 {_f(gap['blind'], '.3f')}， "
+        return (f"{g['pairs']} 对，AUC 实名 {_f(gap['named'], '.3f')}、盲测 {_f(gap['blind'], '.3f')}，差 "
                 f"{_f(gap['mean'], '+.3f')} {_ci(gap['ci95'], '+.3f')}：{VERDICT_ZH.get(v, v)}")
     return (f"{g['pairs']} pairs, AUC named {_f(gap['named'], '.3f')} and blind {_f(gap['blind'], '.3f')}, gap "
             f"{_f(gap['mean'], '+.3f')} {_ci(gap['ci95'], '+.3f')}: {v}")
@@ -1332,20 +1332,20 @@ def _pair_line(g: dict[str, Any], zh: bool) -> str:
 
 def _table(g: dict[str, Any], zh: bool) -> list[str]:
     gap = g["gap"]
-    pts = "" if zh else "pts"
-    rows = [("| |  |  | （95% ） |" if zh else
+    pts = "个百分点" if zh else "pts"
+    rows = [("| | 实名 | 盲测 | 实名好多少（95% 置信区间） |" if zh else
              "| | Named | Blind | Named better by (95% CI) |"), "|---|---|---|---|"]
-    rows.append(f"| AUC{'（）' if zh else ' (the memory score)'} | {_f(gap['auc']['named'], '.3f')} | "
+    rows.append(f"| AUC{'（记忆分）' if zh else ' (the memory score)'} | {_f(gap['auc']['named'], '.3f')} | "
                 f"{_f(gap['auc']['blind'], '.3f')} | {_f(gap['auc']['mean'], '+.3f')} {_ci(gap['auc']['ci95'], '+.3f')} |")
-    rows.append(f"| {'' if zh else 'Accuracy'} | {g['named']['accuracy']:.1%} | {g['blind']['accuracy']:.1%} | "
+    rows.append(f"| {'准确率' if zh else 'Accuracy'} | {g['named']['accuracy']:.1%} | {g['blind']['accuracy']:.1%} | "
                 f"{gap['accuracy']['mean'] * 100:+.1f} {pts} {_ci(gap['accuracy']['ci95'], '+.1f', 100)} |")
-    rows.append(f"| Brier{'（）' if zh else ' score (lower is better)'} | {g['named']['brier']:.4f} | "
+    rows.append(f"| Brier{'（越低越好）' if zh else ' score (lower is better)'} | {g['named']['brier']:.4f} | "
                 f"{g['blind']['brier']:.4f} | {gap['brier']['mean']:+.4f} {_ci(gap['brier']['ci95'], '+.4f')} |")
-    rows.append(f"| {'' if zh else 'Log loss'} | {g['named']['log_loss']:.4f} | {g['blind']['log_loss']:.4f} | "
+    rows.append(f"| {'对数损失' if zh else 'Log loss'} | {g['named']['log_loss']:.4f} | {g['blind']['log_loss']:.4f} | "
                 f"{gap['log_loss']['mean']:+.4f} {_ci(gap['log_loss']['ci95'], '+.4f')} |")
-    rows.append(f"| {'（）' if zh else 'Mean probability (sd)'} | {g['named']['mean_p']:.2f} "
+    rows.append(f"| {'平均概率（标准差）' if zh else 'Mean probability (sd)'} | {g['named']['mean_p']:.2f} "
                 f"({g['named']['sd_p']:.2f}) | {g['blind']['mean_p']:.2f} ({g['blind']['sd_p']:.2f}) | "
-                + (f" {g['mean_abs_difference']:.3f} |" if zh else
+                + (f"同一样本两版平均相差 {g['mean_abs_difference']:.3f} |" if zh else
                    f"the two answers differ by {g['mean_abs_difference']:.3f} on average |"))
     return rows
 
@@ -1360,14 +1360,14 @@ def render_report(s: dict[str, Any], lang: str = "en") -> str:
     scored = s.get("scored_points", "all")
     g = P["all"] if scored == "all" else P["by_window"][scored]
     v = s["verdict"]
-    lines = [f"## {'' if zh else 'Memory probe'}: {s['model']}, {periods}", ""]
-    lines.append(f"**：{VERDICT_ZH.get(v, v)}。** {s['why']}" if zh else f"**Verdict: {v}.** {s['why']}")
+    lines = [f"## {'记忆检测' if zh else 'Memory probe'}: {s['model']}, {periods}", ""]
+    lines.append(f"**结论：{VERDICT_ZH.get(v, v)}。** {s['why']}" if zh else f"**Verdict: {v}.** {s['why']}")
     lines.append("")
     if zh:
-        lines.append(f" {periods}  {st['pairs']} （，），：（、、）"
-                     f"（、 0 、 100 ，、、）。： "
-                     f"{st['horizon']}  SPY 。" +
-                     (f"：（{st['cutoff']}） {ctrl} 。" if ctrl else ""))
+        lines.append(f"从 {periods} 每段随机抽 {st['pairs']} 个（股票，日期），每个问两遍：实名（代码、日期、真实价格）和盲测"
+                     f"（化名、第 0 天、价格以 100 为基准，标题里的公司名、人名、产品名和日期遮掉）。问题：接下来 "
+                     f"{st['horizon']} 个交易日这只股票跑赢 SPY 的概率。" +
+                     (f"对照：截止日（{st['cutoff']}）之后的 {ctrl} 年。" if ctrl else ""))
     else:
         lines.append(f"{st['pairs']} random (stock, day) points per period from {periods}, each asked twice: named "
                      f"(ticker, date, prices as traded) and blind (an alias, day 0, prices rebased to 100, the "
@@ -1376,30 +1376,30 @@ def render_report(s: dict[str, Any], lang: str = "en") -> str:
                      (f" Control: {ctrl}, after the cutoff ({st['cutoff']})." if ctrl else ""))
     lines.append("")
     if g.get("pairs"):
-        where = {"all": ("", "all points"), "before": ("", "the points before the cutoff"),
-                 "after": ("", "the points after the cutoff")}[scored]
-        lines.append(f"{where[0]}，{g['pairs']} ， SPY  {g['beat_share']:.0%}：" if zh else
+        where = {"all": ("全部样本", "all points"), "before": ("截止日之前的样本", "the points before the cutoff"),
+                 "after": ("截止日之后的样本", "the points after the cutoff")}[scored]
+        lines.append(f"{where[0]}，{g['pairs']} 对，实际跑赢 SPY 的占 {g['beat_share']:.0%}：" if zh else
                       f"{where[1].capitalize()}, {g['pairs']} pairs, {g['beat_share']:.0%} of which beat SPY:")
         lines.append("")
         lines += _table(g, zh)
         lines.append("")
         pv = s.get("memory_p_value")
         if zh:
-            lines.append(f"（AUC，）：{_f(s['memory_score'], '+.3f')}，95%  "
-                         f"{_ci(s['memory_ci95'], '+.3f')}， p = {_f(pv, '.3f')}。")
+            lines.append(f"记忆分（AUC，实名减盲测）：{_f(s['memory_score'], '+.3f')}，95% 置信区间 "
+                         f"{_ci(s['memory_ci95'], '+.3f')}，置换检验 p = {_f(pv, '.3f')}。")
         else:
             lines.append(f"Memory score (AUC, named minus blind): {_f(s['memory_score'], '+.3f')}, 95% CI "
                          f"{_ci(s['memory_ci95'], '+.3f')}, permutation p = {_f(pv, '.3f')}.")
         if s.get("memory_beyond_control") is not None:
             lines.append("")
-            lines.append((f"（）：{s['memory_beyond_control']:+.3f} "
+            lines.append((f"减去对照（截止日之后的差）：{s['memory_beyond_control']:+.3f} "
                           f"{_ci(s.get('memory_beyond_control_ci95'), '+.3f')}。") if zh else
                          (f"Beyond the control (the gap after the cutoff): {s['memory_beyond_control']:+.3f} "
                           f"{_ci(s.get('memory_beyond_control_ci95'), '+.3f')}."))
         lines.append("")
     rec = R["all"] if scored == "all" else R["by_window"][scored]
     if st["recall"]:
-        lines.append(("（）：" if zh else "Direct recall (no data shown): ") + _recall_line(rec, zh))
+        lines.append(("直接回忆（不给任何数据）：" if zh else "Direct recall (no data shown): ") + _recall_line(rec, zh))
         lines.append("")
     for name in ("by_window", "by_period"):
         part = P.get(name)
@@ -1407,46 +1407,46 @@ def render_report(s: dict[str, Any], lang: str = "en") -> str:
             continue
         for k, grp in part.items():
             if name == "by_window":
-                label = ({"before": f"（{st['cutoff']}）", "after": f"（{st['cutoff']}）"}[k] if zh
+                label = ({"before": f"截止日（{st['cutoff']}）之前", "after": f"截止日（{st['cutoff']}）之后"}[k] if zh
                          else {"before": f"Before the cutoff ({st['cutoff']})",
                                "after": f"After the cutoff ({st['cutoff']})"}[k])
             else:
-                label = k + (("（）" if zh else " (control)") if k == ctrl else "")
+                label = k + (("（对照）" if zh else " (control)") if k == ctrl else "")
             r = R.get(name, {}).get(k, {})
-            extra = (("；：" if zh else "; recall: ") + _recall_line(r, zh)) if st["recall"] else ""
+            extra = (("；直接回忆：" if zh else "; recall: ") + _recall_line(r, zh)) if st["recall"] else ""
             lines.append(f"- {label}: {_pair_line(grp, zh)}{extra}")
         if name == "by_window":
             n = P.get("straddling_cutoff", 0)
             if n:
-                lines.append(f"- {'、' if zh else 'Straddling the cutoff, left out'}: {n}")
+                lines.append(f"- {'跨过截止日、不计入两边的' if zh else 'Straddling the cutoff, left out'}: {n}")
             if not part.get("after", {}).get("pairs"):
-                lines.append("- ，。" if zh else
+                lines.append("- 截止日之后没有样本，没有对照。" if zh else
                              "- No points after the cutoff, so no control.")
         lines.append("")
     if st.get("news_missing"):
-        lines.append((f"{', '.join(st['news_missing'])} ，。") if zh else
+        lines.append((f"{', '.join(st['news_missing'])} 没有标题数据，所以所有记录都不带标题来问。") if zh else
                      (f"No headline data for {', '.join(st['news_missing'])}, so every record was asked without "
                       "headlines."))
         lines.append("")
     if st.get("cutoff") is None:
-        lines.append("，：。" if zh else
+        lines.append("没有给训练截止日，所以没有对照窗口：格式本身的影响和记忆分不开。" if zh else
                      "No training cutoff was given, so there is no control window: an effect of the format itself "
                      "cannot be told apart from memory.")
         lines.append("")
     c = s["calls"]
     gone = sum((c.get("answers_missing") or {}).values())
     if gone:
-        lines.append(f"：{c['answers_missing']}（）。" if zh else
+        lines.append(f"模型没给出可用回答的：{c['answers_missing']}（不计入分数）。" if zh else
                      f"Answers the model never gave in a usable form: {c['answers_missing']} (left out of the scores).")
         lines.append("")
     if c["cost_usd"] == 0:
-        cost = "" if zh else "free"
+        cost = "免费" if zh else "free"
     else:
         cost = "n/a" if c["cost_usd"] is None else f"${c['cost_usd']:.2f}"
     if zh:
-        lines.append(f" {c['made']} （{c['answers_from_cache']} ，{c['retried_one_by_one']} ），"
-                     f" {c['tokens_in']:,} token， {c['tokens_out']:,} token， {cost}， "
-                     f"{c['seconds'] / 60:.1f} 。")
+        lines.append(f"调用 {c['made']} 次（{c['answers_from_cache']} 个回答来自缓存，{c['retried_one_by_one']} 个逐条重问），"
+                     f"输入 {c['tokens_in']:,} token，输出 {c['tokens_out']:,} token，花费 {cost}，用时 "
+                     f"{c['seconds'] / 60:.1f} 分钟。")
     else:
         lines.append(f"{c['made']} calls ({c['answers_from_cache']} answers from the cache, {c['retried_one_by_one']} "
                      f"asked again one by one), {c['tokens_in']:,} tokens in, {c['tokens_out']:,} out, cost {cost}, "

@@ -99,7 +99,7 @@ def test_triggers_read_the_reason():
     assert A.trigger("fresh positive news: Apple beats estimates") == "news"
     assert A.trigger("confirmed red flag (sec_probe)") == "news"
     assert A.trigger("Q3 earnings beat and raised guidance") == "news"
-    assert A.trigger("，") == "news"
+    assert A.trigger("分析师上调评级，利好") == "news"
     assert A.trigger("EMA20 crossed above EMA50") == "other"
     assert A.trigger("beat SPY by 2.1% on 1.5x volume") == "other"
     assert A.trigger("close above the 5-day average") == "other"

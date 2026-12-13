@@ -1,6 +1,6 @@
 """Paper-trading agents: named strategies, each with its own local paper account, run once per trading day.
 
-Everything lives under ``~/.ai_trading_agent/arena`` (or ``$ai_trading_agent_HOME/arena``)::
+Everything lives under ``~/.ai_trading_agent/arena`` (or ``$RISKAWARE_HOME/arena``)::
 
     agents.yaml          the agent definitions (name, strategy, params, profile, universe, starting cash)
     <name>/<name>.json   the agent's paper account (cash, positions, orders, fills)
@@ -32,7 +32,7 @@ import yaml
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from . import marketcal as mc
-from .config import PROFILE_PRESETS, ai_trading_agent_HOME, AppConfig, BrokerConfig, StrategyConfig, load_config
+from .config import PROFILE_PRESETS, RISKAWARE_HOME, AppConfig, BrokerConfig, StrategyConfig, load_config
 from .types import Quote
 
 log = logging.getLogger(__name__)
@@ -53,10 +53,10 @@ STARTER_AGENTS: list[dict[str, Any]] = [
 
 
 STARTER_NOTES_ZH = {
-    "steady": "：、EMA 、。",
-    "momentum": " 6 ，。",
-    "breakout": "： 55 ， 20 。",
-    "fear-buyer": " ETF，。",
+    "steady": "默认的多智能体策略：看市场状态、EMA 支撑位、财报过关才抄底。",
+    "momentum": "持有 6 个月相对强度最强的大盘股，每月调仓。",
+    "breakout": "海龟式：放量突破 55 日新高买入，跌破 20 日低点卖出。",
+    "fear-buyer": "市场恐慌时分批买入指数和行业 ETF，极度贪婪时减仓。",
 }
 
 
@@ -178,10 +178,10 @@ def state_text(state: str, lang: str = "en") -> str:
     if lang != "zh":
         return state
     if state.startswith("waiting until"):
-        return " " + state.split("until", 1)[1].replace("New York", "").strip()
+        return "等到纽约时间 " + state.split("until", 1)[1].replace("New York", "").strip()
     if state.endswith("is not a trading day"):
-        return ""
-    return {"due": "", "the market has closed for today": ""}.get(state, state)
+        return "今天不是交易日"
+    return {"due": "正在运行时段", "the market has closed for today": "今天已收盘"}.get(state, state)
 
 
 def due(now: datetime, run_time: str = "15:40", lead_minutes: int = 20) -> tuple[bool, str]:
@@ -208,7 +208,7 @@ class Arena:
     """Load, save, run and score the paper-trading agents."""
 
     def __init__(self, root: str | Path | None = None, base_cfg: AppConfig | None = None):
-        self.root = Path(root).expanduser() if root else ai_trading_agent_HOME / "arena"
+        self.root = Path(root).expanduser() if root else RISKAWARE_HOME / "arena"
         self._base_cfg = base_cfg
 
     # definitions -----------------------------------------------------------------------

@@ -6,11 +6,11 @@ from dataclasses import dataclass, field
 from datetime import date
 
 from . import marketcal as mc
-from .config import ai_trading_agent_HOME, AppConfig
+from .config import RISKAWARE_HOME, AppConfig
 from .risk import PlannedOrder
 from .types import Quote, Side
 
-HALT_FILE = ai_trading_agent_HOME / "HALT"
+HALT_FILE = RISKAWARE_HOME / "HALT"
 
 
 class GuardError(RuntimeError):

@@ -1,4 +1,4 @@
-"""Shared fixtures. Tests run offline: synthetic prices, fake quotes, a temporary ai_trading_agent_HOME."""
+"""Shared fixtures. Tests run offline: synthetic prices, fake quotes, a temporary RISKAWARE_HOME."""
 
 from __future__ import annotations
 
@@ -7,12 +7,12 @@ import tempfile
 from pathlib import Path
 
 # The research headline files are licensed and are not in the repository. A machine that has its own copy
-# ($ai_trading_agent_NEWS_DIR, or the data/news folder of the real ai_trading_agent_HOME) runs the tests that read them; anywhere
+# ($RISKAWARE_NEWS_DIR, or the data/news folder of the real RISKAWARE_HOME) runs the tests that read them; anywhere
 # else, CI included, those tests are skipped. This must happen before ai_trading_agent.config is imported anywhere.
-os.environ.setdefault("ai_trading_agent_NEWS_DIR",
-                      str(Path(os.environ.get("ai_trading_agent_HOME") or "~/.ai_trading_agent").expanduser() / "data" / "news"))
-os.environ["ai_trading_agent_HOME"] = tempfile.mkdtemp(prefix="ai_trading_agent-test-")
-os.environ.pop("ai_trading_agent_CONFIG", None)
+os.environ.setdefault("RISKAWARE_NEWS_DIR",
+                      str(Path(os.environ.get("RISKAWARE_HOME") or "~/.ai_trading_agent").expanduser() / "data" / "news"))
+os.environ["RISKAWARE_HOME"] = tempfile.mkdtemp(prefix="ai_trading_agent-test-")
+os.environ.pop("RISKAWARE_CONFIG", None)
 
 from datetime import date  # noqa: E402
 

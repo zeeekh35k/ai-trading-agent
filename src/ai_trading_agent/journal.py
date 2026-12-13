@@ -8,7 +8,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-from .config import ai_trading_agent_HOME
+from .config import RISKAWARE_HOME
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS runs (
@@ -34,7 +34,7 @@ CREATE TABLE IF NOT EXISTS llm_reviews (
 
 class Journal:
     def __init__(self, path: str | Path | None = None):
-        self.path = Path(path).expanduser() if path else ai_trading_agent_HOME / "journal.db"
+        self.path = Path(path).expanduser() if path else RISKAWARE_HOME / "journal.db"
         self.path.parent.mkdir(parents=True, exist_ok=True)
         self.db = sqlite3.connect(self.path)
         self.db.executescript(SCHEMA)

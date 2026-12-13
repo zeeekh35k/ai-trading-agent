@@ -14,11 +14,11 @@ from .examples import (
 )
 from .loader import BUILTIN, list_strategies, load_strategy
 from .options_strategies import AggressiveCalls, Wheel
-from .risk_aware import ai_trading_agentStrategy
+from .risk_aware import RiskAwareStrategy
 
 __all__ = [
     "Action", "Signal", "Strategy", "StrategyContext", "PortfolioView", "PositionView", "RowView",
-    "ai_trading_agentStrategy", "BuyAndHold", "EmaBounce", "GoldenCross", "Rsi2MeanReversion", "MomentumRotation",
+    "RiskAwareStrategy", "BuyAndHold", "EmaBounce", "GoldenCross", "Rsi2MeanReversion", "MomentumRotation",
     "DonchianBreakout", "BollingerReversion", "FearGreedDCA", "AggressiveCalls", "Wheel",
     "BUILTIN", "list_strategies", "load_strategy",
 ]

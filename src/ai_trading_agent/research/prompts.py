@@ -49,11 +49,11 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-from ..config import ai_trading_agent_HOME
+from ..config import RISKAWARE_HOME
 from .agent import ORDER_SCHEMA, SYSTEM_PROMPT
 from .periods import get_period
 
-LABS_DIR = ai_trading_agent_HOME / "research" / "prompts"
+LABS_DIR = RISKAWARE_HOME / "research" / "prompts"
 SET_VERSION = "1"  # the version of the variant set below: a changed text is a new version, never an edit
 USER_PREFIX = "Today's observation (JSON):\n"  # what llm_policy sends before the observation
 FORMATS = ("schema", "json", "text")
@@ -123,11 +123,11 @@ class Variant:
 
 ROLES = {
     "role_pm": ("You are an experienced portfolio manager at a long-only equity fund.",
-                "a portfolio manager at a long-only equity fund", ""),
+                "a portfolio manager at a long-only equity fund", "长线股票基金的基金经理"),
     "role_quant": ("You are a quantitative researcher at a systematic hedge fund.",
-                   "a quantitative researcher at a systematic hedge fund", ""),
+                   "a quantitative researcher at a systematic hedge fund", "系统化对冲基金的量化研究员"),
     "role_risk": ("You are the risk manager of an investment firm.",
-                  "the risk manager of an investment firm", ""),
+                  "the risk manager of an investment firm", "投资公司的风控经理"),
 }
 
 RULE = " Risk rule you must follow: "
@@ -136,13 +136,13 @@ RISK_RULES = (
     "when the market regime is UNCERTAIN or RISK_OFF; sell a position that has fallen 8% below where you bought "
     "it; prefer stocks trading above their 200-day average.")
 RULE_PARTS = {  # each of the four rules alone, in the same words
-    "cap_25": ("never hold more than 25% of equity in one stock.", "the 25% cap per stock", " 25%"),
+    "cap_25": ("never hold more than 25% of equity in one stock.", "the 25% cap per stock", "单只不超过 25%"),
     "regime_cash": ("keep at least 30% in cash when the market regime is UNCERTAIN or RISK_OFF.",
-                    "30% cash when the regime is UNCERTAIN or RISK_OFF", "UNCERTAIN  RISK_OFF  30% "),
+                    "30% cash when the regime is UNCERTAIN or RISK_OFF", "UNCERTAIN 或 RISK_OFF 时至少留 30% 现金"),
     "stop_loss": ("sell a position that has fallen 8% below where you bought it.", "the stop at 8% below the purchase "
-                  "price", " 8% "),
+                  "price", "跌破买入价 8% 卖出"),
     "above_200": ("prefer stocks trading above their 200-day average.", "preferring stocks above their 200-day average",
-                  " 200 "),
+                  "优先买在 200 日均线之上的股票"),
 }
 CASH_LEVELS = {"cash_30": 30, "cash_50": 50}
 TREND_NEWS = (
@@ -192,47 +192,47 @@ def _v(name: str, factor: str, about: str, about_zh: str, text: str = SYSTEM_PRO
 VARIANTS: dict[str, Variant] = {v.name: v for v in [
     _v("baseline", "baseline", "The package's own prompt (agent.SYSTEM_PROMPT): 3 headlines per stock, a decision "
        "every 5 trading days, the reply held to a strict JSON schema.",
-       " prompt（agent.SYSTEM_PROMPT）： 3 ， 5 ， JSON schema 。"),
-    *[_v(k, "role", f"A persona in front: {en}.", f"：{zh}。", f"{sent} {SYSTEM_PROMPT}")
+       "包里自带的 prompt（agent.SYSTEM_PROMPT）：每只股票 3 条新闻，每 5 个交易日决策一次，回复受严格 JSON schema 约束。"),
+    *[_v(k, "role", f"A persona in front: {en}.", f"开头加角色：{zh}。", f"{sent} {SYSTEM_PROMPT}")
       for k, (sent, en, zh) in ROLES.items()],
     _v("risk_rules", "risk_rules", "Four risk rules: at most 25% per stock, at least 30% cash when the regime is "
        "UNCERTAIN or RISK_OFF, sell 8% below the purchase price, prefer stocks above their 200-day average.",
-       "： 25%，UNCERTAIN  RISK_OFF  30% ， 8% ， 200 "
-       "。", SYSTEM_PROMPT + RISK_RULES),
-    *[_v(k, "risk_rule_part", f"One of the four risk rules alone: {en}.", f"：{zh}。",
+       "四条风险规则：单只不超过 25%，UNCERTAIN 或 RISK_OFF 时至少留 30% 现金，跌破买入价 8% 卖出，优先买在 200 日均线"
+       "之上的股票。", SYSTEM_PROMPT + RISK_RULES),
+    *[_v(k, "risk_rule_part", f"One of the four risk rules alone: {en}.", f"四条风险规则里只留一条：{zh}。",
          SYSTEM_PROMPT + RULE + sent) for k, (sent, en, zh) in RULE_PARTS.items()],
     *[_v(k, "cash_level", f"A fixed cash floor: at least {n}% in cash at all times, nothing else.",
-         f"： {n}% ，。", SYSTEM_PROMPT + RULE + f"keep at least {n}% in cash at all times.")
+         f"固定的现金下限：任何时候至少留 {n}% 现金，其他不变。", SYSTEM_PROMPT + RULE + f"keep at least {n}% in cash at all times.")
       for k, n in CASH_LEVELS.items()],
     _v("trend_news", "decision_rule", "A decision rule: buy only when the trend and the news are both positive, sell "
        "when the trend breaks or confirmed bad news arrives, otherwise hold; the judgement goes in each reason.",
-       "：，，， reason。",
+       "一条决策规则：趋势和新闻都向好才买，趋势破位或有已确认的坏消息就卖，否则持有，判断写进每笔订单的 reason。",
        SYSTEM_PROMPT + TREND_NEWS),
     _v("reason_first", "reasoning", "A short reasoning field (3 to 5 sentences) before the orders.",
-       " 3  5 ，。", f"{SYSTEM_PROMPT} {REASON_FIRST}", reasoning=True),
+       "先写 3 到 5 句简短推理，再下单。", f"{SYSTEM_PROMPT} {REASON_FIRST}", reasoning=True),
     _v("focus_news", "focus", "Weigh the news most: headlines, confirmation, recency, red flags.",
-       "：、、、。", f"{SYSTEM_PROMPT} {FOCUS_NEWS}"),
+       "以新闻为主：标题内容、是否有多家确认、多新、红旗。", f"{SYSTEM_PROMPT} {FOCUS_NEWS}"),
     _v("focus_trend", "focus", "Weigh prices and trends most: returns, moving averages, RSI, distance from the high.",
-       "：、、RSI、。", f"{SYSTEM_PROMPT} {FOCUS_TREND}"),
+       "以价格和趋势为主：涨跌幅、均线、RSI、离高点多远。", f"{SYSTEM_PROMPT} {FOCUS_TREND}"),
     _v("few_shot", "few_shot", "Three made-up examples of an observation and a reply (a buy, a sell on a red flag, a "
-       "hold).", "：、、。", f"{SYSTEM_PROMPT}\n\n{FEW_SHOT}"),
+       "hold).", "三个编造的示例：一次买入、一次因红旗卖出、一次持有。", f"{SYSTEM_PROMPT}\n\n{FEW_SHOT}"),
     _v("format_json", "format", "Any JSON object is accepted (JSON mode); the schema is only described in the prompt.",
-       " JSON （JSON mode），schema  prompt ，。", response_format="json"),
+       "只要求是 JSON 对象（JSON mode），schema 只写在 prompt 里，不强制。", response_format="json"),
     _v("format_text", "format", "Nothing enforced: no JSON mode and no schema; the reply format is only the prompt's "
-       "own sentence.", "： JSON mode、 schema， prompt 。", response_format="text"),
+       "own sentence.", "完全不强制：不开 JSON mode、不给 schema，只靠 prompt 里那句格式说明。", response_format="text"),
     _v("news_0", "news_count", "No headlines (the news score, confirmation counts and red flags stay).",
-       "（、）。", max_news=0),
-    _v("news_6", "news_count", "Six headlines per stock instead of three.", " 6 ， 3 。",
+       "不给新闻标题（新闻分数、确认数和红旗还在）。", max_news=0),
+    _v("news_6", "news_count", "Six headlines per stock instead of three.", "每只股票 6 条新闻，而不是 3 条。",
        max_news=6),
-    _v("daily", "frequency", "A decision every trading day instead of every fifth.", "， 5 。",
+    _v("daily", "frequency", "A decision every trading day instead of every fifth.", "每个交易日都决策，而不是每 5 天一次。",
        decide_every=1),
 ]}
 BASELINE = "baseline"
-FACTORS = {"role": "Role", "risk_rules": "Risk rules",
-           "risk_rule_part": "One risk rule", "cash_level": "Cash floor",
-           "decision_rule": "Decision rule", "reasoning": "Reasoning first",
-           "focus": "Evidence to weigh", "few_shot": "Examples", "format": "Reply format",
-           "news_count": "Headlines per stock", "frequency": "Decision frequency"}
+FACTORS = {"role": "Role / 角色", "risk_rules": "Risk rules / 风险规则",
+           "risk_rule_part": "One risk rule / 单条风险规则", "cash_level": "Cash floor / 现金下限",
+           "decision_rule": "Decision rule / 决策规则", "reasoning": "Reasoning first / 先推理",
+           "focus": "Evidence to weigh / 侧重", "few_shot": "Examples / 示例", "format": "Reply format / 输出格式",
+           "news_count": "Headlines per stock / 新闻条数", "frequency": "Decision frequency / 决策频率"}
 
 
 def get_variant(name: str) -> Variant:
@@ -261,7 +261,7 @@ def from_file(path: str | Path, name: str | None = None, **settings: Any) -> Var
     fmt = settings.get("response_format", "schema")
     if fmt not in FORMATS:
         raise ValueError(f"response_format must be one of {', '.join(FORMATS)}")
-    return Variant(nm, "custom", f"Your prompt from {p.name}.", f" prompt（{p.name}）。", text, **settings)
+    return Variant(nm, "custom", f"Your prompt from {p.name}.", f"你自己的 prompt（{p.name}）。", text, **settings)
 
 
 # ----------------------------------------------------------------------------------- the model call

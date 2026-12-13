@@ -625,9 +625,9 @@ METHOD = {
           "'noise' means the difference cannot be told apart from running the same prompt again. The attribution "
           "splits a return difference into holding more or less stock (level, timing) and holding other stocks "
           "(selection), in sums of daily returns.",
-    "zh": " prompt 。（、、），，95% bootstrap ，"
-          "， Holm ；「noise」 prompt 。"
-          "（、）（），。"}
+    "zh": "每个变体只改基线 prompt 的一个因素。配对差（同一模型、同一时段、同一种子），按时段平均，95% bootstrap 区间，"
+          "精确符号翻转检验，按变体个数做 Holm 校正；「noise」表示这个差别和把同一个 prompt 再跑一遍分不开。归因把收益差拆成"
+          "持股多少（水平、择时）和持哪些股票（选股），按每日收益相加计算。"}
 
 
 def _cmp(c: dict[str, Any]) -> dict[str, Any]:

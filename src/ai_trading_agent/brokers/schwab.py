@@ -11,7 +11,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
-from ..config import ai_trading_agent_HOME
+from ..config import RISKAWARE_HOME
 from ..types import AccountSnapshot, OrderRequest, OrderResult, OrderType, Position, Quote, Side, TimeInForce
 from .base import Broker, BrokerError, MissingCredentials, MissingDependency, env_first, map_status
 from .rest import as_list, num
@@ -24,7 +24,7 @@ class SchwabBroker(Broker):
     def __init__(self, token_path: str | None = None, account_number: str | None = None,
                  callback_url: str | None = None, interactive: bool = True, **options: Any):
         super().__init__(**options)
-        self.token_path = Path(token_path).expanduser() if token_path else ai_trading_agent_HOME / "schwab_token.json"
+        self.token_path = Path(token_path).expanduser() if token_path else RISKAWARE_HOME / "schwab_token.json"
         self.account_number = account_number or env_first("SCHWAB_ACCOUNT_NUMBER")
         self.callback_url = callback_url or env_first("SCHWAB_CALLBACK_URL") or "https://127.0.0.1:8182"
         self.interactive = interactive

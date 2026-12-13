@@ -38,9 +38,9 @@ from datetime import date
 from pathlib import Path
 from typing import Any
 
-from .config import ai_trading_agent_HOME
+from .config import RISKAWARE_HOME
 
-AI_DIR = ai_trading_agent_HOME / "strategies" / "ai"
+AI_DIR = RISKAWARE_HOME / "strategies" / "ai"
 FILENAME = "<strategy>"
 MAX_CODE = 40_000
 MAX_PRINT = 200
@@ -49,7 +49,7 @@ ALLOWED_MODULES = {
     "__future__", "math", "cmath", "statistics", "random", "numpy", "pandas", "collections", "collections.abc",
     "itertools", "functools", "dataclasses", "typing", "enum", "decimal", "fractions", "heapq", "bisect", "datetime",
 }
-ai_trading_agent_MODULES = {
+RISKAWARE_MODULES = {
     "ai_trading_agent.strategy": {"Strategy", "Signal", "Action", "StrategyContext", "RowView", "PositionView",
                            "PortfolioView"},
     "ai_trading_agent.types": {"Signal", "Action", "Regime", "NewsStatus"},
@@ -125,10 +125,10 @@ class _Checker(ast.NodeVisitor):
             self.flag(node, "relative imports are not allowed")
         elif "*" in names:
             self.flag(node, f"'from {mod} import *' is not allowed; import the names you need")
-        elif mod in ai_trading_agent_MODULES:
-            bad = [n for n in names if n not in ai_trading_agent_MODULES[mod]]
+        elif mod in RISKAWARE_MODULES:
+            bad = [n for n in names if n not in RISKAWARE_MODULES[mod]]
             if bad:
-                self.flag(node, f"from {mod} you can import {', '.join(sorted(ai_trading_agent_MODULES[mod]))}; "
+                self.flag(node, f"from {mod} you can import {', '.join(sorted(RISKAWARE_MODULES[mod]))}; "
                                 f"not {', '.join(bad)}")
         elif mod.startswith("ai_trading_agent") or mod not in ALLOWED_MODULES:
             self.flag(node, f"import from '{mod}' is not allowed")
@@ -255,7 +255,7 @@ def _read_roots() -> tuple[tuple[str, ...], tuple[str, ...]]:
                                                             else []),
              *(v for k, v in sysconfig.get_paths().items() if k in ("stdlib", "platstdlib", "purelib", "platlib")),
              str(Path(ai_trading_agent.__file__).parent), "/usr/share/zoneinfo", "/usr/lib/locale"}
-    deny = {str(ai_trading_agent_HOME), str(Path(ai_trading_agent.__file__).parent / "news" / "data")}
+    deny = {str(RISKAWARE_HOME), str(Path(ai_trading_agent.__file__).parent / "news" / "data")}
     return tuple(_real(r) + os.sep for r in roots if r), tuple(_real(d) + os.sep for d in deny)
 
 
@@ -316,10 +316,10 @@ def strategy_code():
 def _guarded_import(name: str, globals_: Any = None, locals_: Any = None, fromlist: Any = (), level: int = 0):
     if level:
         raise ImportError("relative imports are not allowed in a strategy")
-    if name not in ALLOWED_MODULES and name not in ai_trading_agent_MODULES:
+    if name not in ALLOWED_MODULES and name not in RISKAWARE_MODULES:
         raise ImportError(f"import of '{name}' is not allowed in a strategy")
-    if name in ai_trading_agent_MODULES and (not fromlist or any(n not in ai_trading_agent_MODULES[name] for n in fromlist)):
-        raise ImportError(f"from {name} only {', '.join(sorted(ai_trading_agent_MODULES[name]))} may be imported")
+    if name in RISKAWARE_MODULES and (not fromlist or any(n not in RISKAWARE_MODULES[name] for n in fromlist)):
+        raise ImportError(f"from {name} only {', '.join(sorted(RISKAWARE_MODULES[name]))} may be imported")
     return builtins.__import__(name, globals_, locals_, fromlist, level)
 
 
@@ -645,7 +645,7 @@ def _child_env() -> dict[str, str]:
 
     keep = ("PATH", "HOME", "USERPROFILE", "SYSTEMROOT", "SYSTEMDRIVE", "TEMP", "TMP", "TMPDIR", "LANG", "LC_ALL",
             "APPDATA", "LOCALAPPDATA", "HTTP_PROXY", "HTTPS_PROXY", "NO_PROXY", "http_proxy", "https_proxy",
-            "no_proxy", "SSL_CERT_FILE", "REQUESTS_CA_BUNDLE", "ai_trading_agent_HOME", "ai_trading_agent_CONFIG")
+            "no_proxy", "SSL_CERT_FILE", "REQUESTS_CA_BUNDLE", "RISKAWARE_HOME", "RISKAWARE_CONFIG")
     env = {k: os.environ[k] for k in keep if k in os.environ}
     env["PYTHONPATH"] = str(Path(ai_trading_agent.__file__).resolve().parent.parent)
     env["PYTHONDONTWRITEBYTECODE"] = "1"

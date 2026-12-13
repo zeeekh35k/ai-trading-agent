@@ -16,7 +16,7 @@ from typing import Any, Literal
 import yaml
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
-ai_trading_agent_HOME = Path(os.environ.get("ai_trading_agent_HOME", "~/.ai_trading_agent")).expanduser()
+RISKAWARE_HOME = Path(os.environ.get("RISKAWARE_HOME", "~/.ai_trading_agent")).expanduser()
 CONFIG_FILENAMES = ("ai_trading_agent.yaml", "ai_trading_agent.yml")
 
 
@@ -171,7 +171,7 @@ class UniverseConfig(_Model):
 
 
 class DataConfig(_Model):
-    cache_dir: str = str(ai_trading_agent_HOME / "cache")
+    cache_dir: str = str(RISKAWARE_HOME / "cache")
     price_source: Literal["yfinance", "csv"] = "yfinance"
     csv_dir: str | None = None
     history_days: int = 600
@@ -230,7 +230,7 @@ class NewsConfig(_Model):
     max_symbols_per_run: int = 25
     request_interval: float = 1.0
     relevance_filter: bool = Field(True, description="ignore stories that do not name the company or its ticker")
-    archive_dir: str = Field(str(ai_trading_agent_HOME / "news"), description="local news history for backtests")
+    archive_dir: str = Field(str(RISKAWARE_HOME / "news"), description="local news history for backtests")
     bundled: bool = Field(True, description="also replay the research headline files (2020, 2022, 2026) when you "
                                          "have a copy; they are not distributed with the package")
     benzinga_key_env: str = "BENZINGA_API_KEY"
@@ -408,7 +408,7 @@ def load_dotenv_files(extra: list[Path] | None = None) -> list[Path]:
     except ImportError:  # pragma: no cover
         return []
     loaded = []
-    candidates = [Path.cwd() / ".env", ai_trading_agent_HOME / ".env", *(extra or [])]
+    candidates = [Path.cwd() / ".env", RISKAWARE_HOME / ".env", *(extra or [])]
     for p in candidates:
         if p.is_file():
             load_dotenv(p, override=False)
@@ -422,14 +422,14 @@ def find_config_file(explicit: str | Path | None = None) -> Path | None:
         if not p.is_file():
             raise FileNotFoundError(f"config file not found: {p}")
         return p
-    env = os.environ.get("ai_trading_agent_CONFIG")
+    env = os.environ.get("RISKAWARE_CONFIG")
     if env and Path(env).expanduser().is_file():
         return Path(env).expanduser()
     for name in CONFIG_FILENAMES:
         p = Path.cwd() / name
         if p.is_file():
             return p
-    p = ai_trading_agent_HOME / "config.yaml"
+    p = RISKAWARE_HOME / "config.yaml"
     return p if p.is_file() else None
 
 

@@ -1,4 +1,4 @@
-"""Phone access (): open the dashboard on your phone, at home or away, while it runs on this computer.
+"""Phone access (手机访问): open the dashboard on your phone, at home or away, while it runs on this computer.
 
 How it fits together
 --------------------
@@ -16,7 +16,7 @@ How it fits together
   Phone page) and keeps a signed, HttpOnly cookie for 180 days, renewed while it is used. The Phone page, which
   shows the code, opens only on this computer.
 
-The switch, the access code and the key that signs the cookies live in ``$ai_trading_agent_HOME/phone.json`` (mode 600). A new
+The switch, the access code and the key that signs the cookies live in ``$RISKAWARE_HOME/phone.json`` (mode 600). A new
 code, or "sign out every phone", replaces the key, so every cookie issued before stops working. Nothing here needs
 Streamlit: the gate is plain ASGI, so the CLI and the tests use this module without the dashboard extra.
 """
@@ -74,7 +74,7 @@ _mtime: int | None = None
 def _path() -> Path:
     from . import config
 
-    return config.ai_trading_agent_HOME / "phone.json"
+    return config.RISKAWARE_HOME / "phone.json"
 
 
 def _new_code() -> str:
@@ -243,8 +243,8 @@ def session_cookie(value: str, secure: bool) -> str:
 
 # --------------------------------------------------------------------------- who is asking
 def in_container() -> bool:
-    """The Docker image sets ai_trading_agent_CONTAINER=1; the marker file makes sure it really is a container."""
-    return os.environ.get("ai_trading_agent_CONTAINER") == "1" and any(
+    """The Docker image sets RISKAWARE_CONTAINER=1; the marker file makes sure it really is a container."""
+    return os.environ.get("RISKAWARE_CONTAINER") == "1" and any(
         os.path.exists(p) for p in ("/.dockerenv", "/run/.containerenv"))
 
 
@@ -309,7 +309,7 @@ def is_local(client: str, headers: dict) -> bool:
 
 def listen_host() -> str:
     """The address the dashboard listens on (passed down by `ai_trading_agent dashboard`)."""
-    host = os.environ.get("ai_trading_agent_DASHBOARD_HOST")
+    host = os.environ.get("RISKAWARE_DASHBOARD_HOST")
     if not host:
         try:
             from streamlit import config as st_config
@@ -492,11 +492,11 @@ def _page_html(title_en: str, title_zh: str, body_en: str, body_zh: str) -> str:
 
 
 OFF_PAGE = _page_html(
-    "Phone access is off", "",
+    "Phone access is off", "手机访问已关闭",
     "Turn it on on the computer that runs the dashboard: open the dashboard there and go to <b>Phone</b>, or run "
     "<code>ai_trading_agent phone on</code>. Then scan the QR code it shows.",
-    "： <b></b> ， <code>ai_trading_agent phone on</code>，"
-    "。")
+    "请在运行看板的电脑上打开：在电脑的看板里进入 <b>手机</b> 页，或运行 <code>ai_trading_agent phone on</code>，"
+    "然后用手机扫它显示的二维码。")
 
 
 class PhoneGate:

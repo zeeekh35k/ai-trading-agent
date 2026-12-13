@@ -15,7 +15,7 @@ from rich.table import Table
 
 app = typer.Typer(no_args_is_help=True, help=(
     "Experiments on the frozen 2026 market: point-in-time data, a look-ahead check and citable records. "
-    ""))
+    "/ 冻结的 2026 年市场：按日期查询、防偷看检查、可引用的实验记录"))
 console = Console()
 
 
@@ -36,8 +36,8 @@ def L(en: str, zh: str) -> str:
     return zh if lang() == "zh" else en
 
 
-WEEKDAYS_ZH = {"Monday": "", "Tuesday": "", "Wednesday": "", "Thursday": "", "Friday": "",
-               "Saturday": "", "Sunday": ""}
+WEEKDAYS_ZH = {"Monday": "周一", "Tuesday": "周二", "Wednesday": "周三", "Thursday": "周四", "Friday": "周五",
+               "Saturday": "周六", "Sunday": "周日"}
 
 
 def _pct(v: Any, sign: bool = True) -> str:
@@ -68,7 +68,7 @@ MODE_PARAMS_HELP = "Override the mode's rules as JSON, e.g. '{\"max_short\": 0.1
 
 @app.command("data")
 def data_cmd(period: Optional[str] = typer.Option(None, help="Show one period (default: all)")) -> None:
-    """What the bundled data holds, and a check of its SHA-256."""
+    """What the bundled data holds, and a check of its SHA-256. / 自带数据的内容和校验"""
     from ..news.files import missing_message
     from .data import available_periods, manifest, verify
     from .periods import get_period
@@ -76,13 +76,13 @@ def data_cmd(period: Optional[str] = typer.Option(None, help="Show one period (d
     for name in [get_period(period).name] if period else list(reversed(available_periods())):
         per, m = get_period(name), manifest(name)
         ok = verify(name)
-        t = Table(title=L(f"{per.title} (version {m['version']})", f"{per.title_zh}（ {m['version']}）"))
-        t.add_column(L("What", ""))
-        t.add_column(L("Value", ""))
-        t.add_row(L("Test window", ""), f"{per.start} – {per.end}  " + L(per.about, per.about_zh))
-        t.add_row(L("Data", ""), f"{m['period']['first']} – {m['period']['last']} ({m['period']['trading_days']} "
+        t = Table(title=L(f"{per.title} (version {m['version']})", f"{per.title_zh}（版本 {m['version']}）"))
+        t.add_column(L("What", "项目"))
+        t.add_column(L("Value", "内容"))
+        t.add_row(L("Test window", "测试区间"), f"{per.start} – {per.end}  " + L(per.about, per.about_zh))
+        t.add_row(L("Data", "数据"), f"{m['period']['first']} – {m['period']['last']} ({m['period']['trading_days']} "
                                      + L("trading days; the years before the test window warm up the indicators",
-                                         "；") + ")")
+                                         "个交易日；测试区间之前的年份用来预热指标") + ")")
         for group, syms in m["symbols"].items():
             t.add_row(group, f"{len(syms)}: " + ", ".join(syms[:12]) + (" ..." if len(syms) > 12 else ""))
         for fname, meta in m["files"].items():
@@ -90,11 +90,11 @@ def data_cmd(period: Optional[str] = typer.Option(None, help="Show one period (d
             t.add_row(fname, f"sha256 {(meta['sha256'] or '')[:16]}... "
                       + ("[green]OK[/]" if state else "[red]changed[/]" if state is False else
                          "[yellow]" + L("not distributed (licensed headlines); the SHA-256 checks your own copy",
-                                        "（）；SHA-256 ") + "[/]"))
-        t.add_row(L("News", ""), per.news_feeds)
+                                        "不随包分发（标题有许可限制）；SHA-256 用来核对你自己的副本") + "[/]"))
+        t.add_row(L("News", "新闻"), per.news_feeds)
         if ok.get(per.news) is None:
             t.add_row("", "[dim]" + escape(L(missing_message(per.news), missing_message(per.news, zh=True))) + "[/]")
-        t.add_row(L("Source", ""), m["source"])
+        t.add_row(L("Source", "来源"), m["source"])
         console.print(t)
 
 
@@ -106,7 +106,7 @@ def day_cmd(
     period: Optional[str] = typer.Option(None, help="Bundled period (default: the one that holds the day)"),
     as_json: bool = typer.Option(False, "--json", help="Print the full JSON"),
 ) -> None:
-    """Everything known at one day's close: regime, VIX, indicators, setups, news."""
+    """Everything known at one day's close: regime, VIX, indicators, setups, news. / 某天收盘时已知的全部信息"""
     from datetime import date as _date
 
     from .day import MarketView
@@ -134,27 +134,27 @@ def day_cmd(
     wd = snap["weekday"] if lg != "zh" else WEEKDAYS_ZH.get(snap["weekday"], snap["weekday"])
     shown = snap["day"]
     if snap.get("note"):
-        note_zh = f"{day} ， {shown}（{wd}）"
+        note_zh = f"{day} 不是交易日，显示的是 {shown}（{wd}）的收盘"
         console.print(f"[yellow]{L(escape(snap['note']), note_zh)}[/]")
     nxt = snap.get("next_trading_day")
     console.print(f"[bold]{shown} ({wd})[/]  " + L(
         f"decided after the close (16:00 New York); orders fill at the next open, {nxt}",
-        f"（ 16:00）； {nxt} "))
+        f"收盘后（纽约 16:00）决策；订单在下一个交易日 {nxt} 开盘成交"))
     short, meaning = i18n.regime(m["regime"], lg, short=True), i18n.regime(m["regime"], lg)
-    console.print(f"{L('Regime', '')}: [bold]{short}[/] ({escape(meaning)})")
+    console.print(f"{L('Regime', '市场状态')}: [bold]{short}[/] ({escape(meaning)})")
     term = m["term_structure"] or "n/a"
-    term_zh = {"contango": "", "flat": "", "backwardation": ""}.get(term, term)
+    term_zh = {"contango": "正向", "flat": "平坦", "backwardation": "倒挂"}.get(term, term)
     console.print(f"VIX {m['vix']}  VIX9D {m['vix9d']}  VIX3M {m['vix3m']}  VVIX {m['vvix']}  "
-                  f"{L('term structure', '')} {L(term, term_zh)}  "
-                  f"{L('fear & greed', '')} {m['fear_greed']}  {L('breadth', '')} {m['breadth']}  "
+                  f"{L('term structure', '期限结构')} {L(term, term_zh)}  "
+                  f"{L('fear & greed', '恐慌贪婪')} {m['fear_greed']}  {L('breadth', '广度')} {m['breadth']}  "
                   f"SPY {m['spy_close']} ({_pct(m['spy_return_1d'])})")
     if m["upcoming_events"]:
-        console.print(L("Scheduled: ", "：") + ", ".join(f"{i18n.event(e['kind'], lg)} {e['day']}"
+        console.print(L("Scheduled: ", "日程：") + ", ".join(f"{i18n.event(e['kind'], lg)} {e['day']}"
                                                           for e in m["upcoming_events"]))
     t = Table()
-    for col, zh in (("Stock", ""), ("Close", ""), ("1d", "1"), ("5d", "5"), ("21d", "21"),
-                    ("RSI14", "RSI14"), ("vs EMA50", " EMA50"), ("vs EMA200", " EMA200"), ("Setups", ""),
-                    ("News", ""), ("Flags", "")):
+    for col, zh in (("Stock", "股票"), ("Close", "收盘"), ("1d", "1日"), ("5d", "5日"), ("21d", "21日"),
+                    ("RSI14", "RSI14"), ("vs EMA50", "距 EMA50"), ("vs EMA200", "距 EMA200"), ("Setups", "形态"),
+                    ("News", "新闻分"), ("Flags", "风险信号")):
         t.add_column(L(col, zh), justify="right" if col not in ("Stock", "Setups", "Flags") else "left")
     for sym, st in snap["stocks"].items():
         n = st.get("news") or {}
@@ -180,38 +180,38 @@ def day_cmd(
 def _print_summary(s: dict[str, Any]) -> None:
     if not s.get("ok", True):
         if s.get("problems"):
-            console.print(f"[red]{L('The code was not run. Fix these lines:', '。：')}[/]")
+            console.print(f"[red]{L('The code was not run. Fix these lines:', '代码没有运行。请改正这些行：')}[/]")
             for pr in s["problems"]:
-                console.print(f"  {L('line', '')} {pr.get('line')}{L('', ' ')}: {escape(str(pr.get('problem')))}")
+                console.print(f"  {L('line', '第')} {pr.get('line')}{L('', ' 行')}: {escape(str(pr.get('problem')))}")
         else:
             console.print(f"[red]{escape(str(s.get('error')))}[/]")
             for w in s.get("where") or []:
-                console.print(f"  {L('line', '')} {w.get('line')}{L('', ' ')} ({escape(str(w.get('in')))})")
+                console.print(f"  {L('line', '第')} {w.get('line')}{L('', ' 行')} ({escape(str(w.get('in')))})")
         return
-    t = Table(title=f"{s['strategy']}  {s['period']}  ({s['stocks']} {L('stocks', '')}, "
-                    f"{L('news', '')} {'on' if s['news'] else 'off'})")
+    t = Table(title=f"{s['strategy']}  {s['period']}  ({s['stocks']} {L('stocks', '只股票')}, "
+                    f"{L('news', '新闻')} {'on' if s['news'] else 'off'})")
     t.add_column("")
-    t.add_column(L("Strategy", ""), justify="right")
+    t.add_column(L("Strategy", "策略"), justify="right")
     t.add_column("SPY", justify="right")
-    t.add_column(L("Equal weight", ""), justify="right")
+    t.add_column(L("Equal weight", "等权"), justify="right")
     m, spy, ew = s["metrics"], s["spy"], s["equal_weight"]
-    t.add_row(L("Total return", ""), _pct(m.get("total_return")), _pct(spy.get("total_return")),
+    t.add_row(L("Total return", "总收益"), _pct(m.get("total_return")), _pct(spy.get("total_return")),
               _pct(ew.get("total_return")))
     t.add_row("Sharpe", _num(m.get("sharpe")), _num(spy.get("sharpe")), _num(ew.get("sharpe")))
-    t.add_row(L("Volatility", ""), _pct(m.get("volatility"), sign=False), _pct(spy.get("volatility"), sign=False),
+    t.add_row(L("Volatility", "波动率"), _pct(m.get("volatility"), sign=False), _pct(spy.get("volatility"), sign=False),
               "")
-    t.add_row(L("Max drawdown", ""), _pct(m.get("max_drawdown")), _pct(spy.get("max_drawdown")),
+    t.add_row(L("Max drawdown", "最大回撤"), _pct(m.get("max_drawdown")), _pct(spy.get("max_drawdown")),
               _pct(ew.get("max_drawdown")))
-    t.add_row(L("Closed trades", ""), _num(m.get("round_trips"), 0), "", "")
-    t.add_row(L("Win rate", ""), _pct(m.get("win_rate"), sign=False), "", "")
-    t.add_row(L("Avg holding (days)", ""), _num(m.get("avg_holding_days"), 1), "", "")
+    t.add_row(L("Closed trades", "已平仓交易"), _num(m.get("round_trips"), 0), "", "")
+    t.add_row(L("Win rate", "胜率"), _pct(m.get("win_rate"), sign=False), "", "")
+    t.add_row(L("Avg holding (days)", "平均持有天数"), _num(m.get("avg_holding_days"), 1), "", "")
     console.print(t)
     c = s.get("costs") or {}
     if c.get("model") == "realistic" and c.get("avg_bps") is not None:
         console.print(L(f"Realistic costs: {_num(c['avg_bps'], 1)} bps per fill at the open on average (highest "
                         f"{_num(c.get('max_bps'), 1)}), {c.get('volume_cap_cuts', 0)} orders cut by the volume cap",
-                        f"： {_num(c['avg_bps'], 1)} bps（ {_num(c.get('max_bps'), 1)}），"
-                        f"{c.get('volume_cap_cuts', 0)} "))
+                        f"真实成本：开盘成交平均每笔 {_num(c['avg_bps'], 1)} bps（最高 {_num(c.get('max_bps'), 1)}），"
+                        f"{c.get('volume_cap_cuts', 0)} 笔订单被成交量上限砍掉一部分"))
     v = s.get("vs_spy") or {}
     if v:
         console.print(f"beta {_num(v.get('beta'))}, alpha {_pct(v.get('alpha_annual'))}/yr, t {_num(v.get('t_stat_excess'))}, "
@@ -223,14 +223,14 @@ def _print_summary(s: dict[str, Any]) -> None:
     leak = s.get("leak_check")
     if leak:
         color = {"pass": "green", "fail": "red"}.get(leak["verdict"], "yellow")
-        console.print(f"{L('Look-ahead check', '')}: [{color}]{leak['verdict'].upper()}[/]  "
+        console.print(f"{L('Look-ahead check', '防偷看检查')}: [{color}]{leak['verdict'].upper()}[/]  "
                       + "  ".join(f"{c['cut']}: {'same' if c['same'] else 'DIFFERENT'}" for c in leak.get("cuts", [])))
     if s.get("news_missing"):
-        console.print("[yellow]" + escape(L(s["news_missing"], "，，。"
-                                             "，； ~/.ai_trading_agent/data/news "
-                                             " ai_trading_agent_NEWS_DIR （docs/zh/news-history.md）。")) + "[/]")
+        console.print("[yellow]" + escape(L(s["news_missing"], "新闻开着，但没找到这个时段的新闻文件，这次运行没有看到任何标题。"
+                                             "新闻标题有许可限制，不随包分发；把你自己的副本放进 ~/.ai_trading_agent/data/news "
+                                             "或 RISKAWARE_NEWS_DIR 指定的文件夹（docs/zh/news-history.md）。")) + "[/]")
     if s.get("folder"):
-        console.print(f"{L('Record', '')}: {s['folder']}", soft_wrap=True)
+        console.print(f"{L('Record', '实验记录')}: {s['folder']}", soft_wrap=True)
 
 
 @app.command("run")
@@ -258,7 +258,7 @@ def run_cmd(
     out: Optional[Path] = typer.Option(None, help="Record folder (default ~/.ai_trading_agent/research/runs/<id>)"),
     as_json: bool = typer.Option(False, "--json"),
 ) -> None:
-    """Run a strategy on a frozen period and save a record."""
+    """Run a strategy on a frozen period and save a record. / 在冻结的某个时段上做一次实验"""
     from .experiment import COST_MODELS, Experiment, run_experiment
     from .periods import get_period
 
@@ -282,13 +282,13 @@ def run_cmd(
         from ..lab import backtest_code
 
         settings["strategy"] = "code"
-        with console.status(L("Checking and running the code ...", " ...")):
+        with console.status(L("Checking and running the code ...", "检查并运行代码 ...")):
             s = backtest_code(code.read_text(encoding="utf-8"), symbols=syms, universe=None if syms else universe,
                               start=start or per.start.isoformat(), end=end, news=news, research=settings,
                               timeout=900.0)
     else:
         try:
-            with console.status(L("Running ...", " ...")):
+            with console.status(L("Running ...", "运行中 ...")):
                 res = run_experiment(Experiment(strategy=strategy, **settings), out_dir=out)
         except (ValueError, KeyError, FileNotFoundError) as exc:
             console.print(f"[red]{escape(str(exc))}[/]")
@@ -313,7 +313,7 @@ def baselines_cmd(
     costs: str = typer.Option("fixed", help=COSTS_HELP),
     out: Optional[Path] = typer.Option(None),
 ) -> None:
-    """The five swing strategies, with and without news, side by side."""
+    """The five swing strategies, with and without news, side by side. / 五种波段策略，开和不开新闻对比"""
     from .compare import run_baselines
     from .experiment import COST_MODELS
     from .periods import get_period
@@ -327,12 +327,12 @@ def baselines_cmd(
                                       split=split or per.split.isoformat(), leak_check=leak_check, out_dir=out,
                                       progress=lambda msg: st.update(msg), period=per.name, costs=costs)
     console.print((folder / "baselines.md").read_text(encoding="utf-8"))
-    console.print(f"{L('Folder', '')}: {folder}", soft_wrap=True)
+    console.print(f"{L('Folder', '文件夹')}: {folder}", soft_wrap=True)
 
 
 @app.command("runs")
 def runs_cmd(limit: int = typer.Option(20)) -> None:
-    """Saved experiments, newest first."""
+    """Saved experiments, newest first. / 已保存的实验"""
     from .experiment import list_runs
 
     t = Table()
@@ -346,7 +346,7 @@ def runs_cmd(limit: int = typer.Option(20)) -> None:
 
 @app.command("report")
 def report_cmd(run_id: str) -> None:
-    """Print the report of a saved experiment."""
+    """Print the report of a saved experiment. / 打印一次实验的报告"""
     from .experiment import load_report
 
     try:
@@ -362,13 +362,13 @@ def analyze_cmd(
     as_json: bool = typer.Option(False, "--json", help="Print the full JSON"),
     chart: bool = typer.Option(True, "--chart/--no-chart", help="Draw analysis.png"),
 ) -> None:
-    """What a run made its money on: decisions, factors, P&L."""
+    """What a run made its money on: decisions, factors, P&L. / 一次实验靠什么赚钱：决策、因子、盈亏拆解"""
     from .analysis import analyze_many, analyze_run, is_record, print_analysis, resolve
 
     try:
         folder = resolve(run)
         if is_record(folder):
-            with console.status(L("Analyzing ...", " ...")):
+            with console.status(L("Analyzing ...", "分析中 ...")):
                 res = analyze_run(folder, chart=chart)
         else:
             with console.status("...") as st:
@@ -401,7 +401,7 @@ def trade_cmd(
     base_url: Optional[str] = typer.Option(None, help="For compat:model, the server's URL"),
     mode: str = typer.Option("long_only", help=MODE_HELP),
 ) -> None:
-    """Let an LLM trade the period step by step and save the record."""
+    """Let an LLM trade the period step by step and save the record. / 让 LLM 逐步交易这段时间并保存记录"""
     from .agent import llm_policy, run_policy
     from .experiment import Experiment
 
@@ -411,7 +411,7 @@ def trade_cmd(
     def show(obs: dict, reply: dict | None) -> None:
         steps["n"] += 1
         orders = (reply or {}).get("orders") or []
-        text = ", ".join(f"{o.get('action')} {o.get('symbol')}" for o in orders) or L("hold", "")
+        text = ", ".join(f"{o.get('action')} {o.get('symbol')}" for o in orders) or L("hold", "持有")
         console.print(f"[dim]{obs['day']}[/] {escape(text)}")
 
     policy = llm_policy(llm, base_url=base_url, on_reply=show, mode=mode)
@@ -440,7 +440,8 @@ def factors_cmd(
     out: Optional[Path] = typer.Option(None, help="Folder (default ~/.ai_trading_agent/research/factors/<time>)"),
     as_json: bool = typer.Option(False, "--json", help="Print factors.json"),
 ) -> None:
-    """News factors: IC, quintiles, decay, price controls, and calendar-date against publication-time joins."""
+    """News factors: IC, quintiles, decay, price controls, and calendar-date against publication-time joins.
+    / 新闻因子：IC、分组、衰减、价格因子对照，以及按日历日期和按发布时间对齐的对比"""
     from . import news_factors as nf
     from .periods import get_period, period_names
 
@@ -473,8 +474,8 @@ def factors_cmd(
             c = scorer.import_results(rows, pairs)
             console.print(L(f"{path.name}: {c['scored']:,} scores cached from {c['rows']:,} replies "
                             f"({c['skipped']:,} replies skipped: wrong number of scores or another prompt version)",
-                            f"{path.name}： {c['rows']:,}  {c['scored']:,} （ {c['skipped']:,} ："
-                            f"）"))
+                            f"{path.name}：从 {c['rows']:,} 条回复缓存了 {c['scored']:,} 个分数（跳过 {c['skipped']:,} 条："
+                            f"分数个数不对或提示词版本不同）"))
         if llm_export:
             reqs = scorer.requests(pairs, batch=llm_batch)
             llm_export.parent.mkdir(parents=True, exist_ok=True)
@@ -483,50 +484,50 @@ def factors_cmd(
             console.print(L(f"{len(reqs):,} requests for {len(scorer.missing(pairs)):,} headlines in {llm_export}: "
                             f"about {est['input_tokens']:,} input and {est['output_tokens']:,} output tokens. Run "
                             f"them, then --llm-import the results.",
-                            f"{llm_export}  {len(reqs):,} 、{len(scorer.missing(pairs)):,} ： "
-                            f"{est['input_tokens']:,}  token、{est['output_tokens']:,}  token。 "
-                            f"--llm-import 。"), soft_wrap=True)
+                            f"{llm_export} 里有 {len(reqs):,} 个请求、{len(scorer.missing(pairs)):,} 条标题：约 "
+                            f"{est['input_tokens']:,} 个输入 token、{est['output_tokens']:,} 个输出 token。跑完后用 "
+                            f"--llm-import 导入结果。"), soft_wrap=True)
             return
     if llm:
         todo = scorer.missing(pairs)[: llm_limit if llm_limit is not None else None]
         if todo:
             est = scorer.estimate(todo)
-            cost = L("free (runs on this computer)", "（）") if scorer.local else L(
-                "check these tokens against the provider's price list", " token")
+            cost = L("free (runs on this computer)", "免费（在本机运行）") if scorer.local else L(
+                "check these tokens against the provider's price list", "请按服务商的价格表核对这些 token")
             console.print(L(f"{len(todo)} of {len(pairs)} headlines are not scored yet with {llm_model}: "
                             f"{est['calls']} calls, about {est['input_tokens']:,} input and {est['output_tokens']:,} "
                             f"output tokens; {cost}.",
-                            f"{len(pairs)}  {len(todo)}  {llm_model} ：{est['calls']} ，"
-                            f" {est['input_tokens']:,}  token、{est['output_tokens']:,}  token；{cost}。"))
-            go = yes or (scorer.local and len(todo) <= 2000) or typer.confirm(L("Score them now?", "？"),
+                            f"{len(pairs)} 条标题里有 {len(todo)} 条还没用 {llm_model} 打分：{est['calls']} 次调用，"
+                            f"约 {est['input_tokens']:,} 个输入 token、{est['output_tokens']:,} 个输出 token；{cost}。"))
+            go = yes or (scorer.local and len(todo) <= 2000) or typer.confirm(L("Score them now?", "现在打分吗？"),
                                                                               default=scorer.local)
             if go:
                 try:
-                    with console.status(L("Scoring headlines ...", " ...")) as st:
+                    with console.status(L("Scoring headlines ...", "正在给标题打分 ...")) as st:
                         scorer.score(todo, progress=lambda d, n: st.update(f"{d}/{n}"))
                 except nf.LLMUnavailable as exc:
                     console.print(f"[yellow]{escape(str(exc))}[/] " + L(
                         "The scores so far are cached; run the command again to go on.",
-                        "；。"))
+                        "已打的分已缓存；再运行一次这个命令就接着打。"))
         scores = scorer.scores
         llm_info = scorer.manifest(pairs)
         have = llm_info["scored"]
         if not have:
             console.print(L("[yellow]No headline has an LLM score yet; the LLM factor is left out.[/]",
-                            "[yellow] LLM ， LLM 。[/]"))
+                            "[yellow]还没有标题有 LLM 分数，这次不算 LLM 因子。[/]"))
             scores = None
     t0 = time.time()
-    with console.status(L("Computing features and tests ...", " ...")) as st:
+    with console.status(L("Computing features and tests ...", "正在计算特征和检验 ...")) as st:
         study = nf.run_study(periods, llm_scores=scores, progress=lambda m: st.update(m))
     study.llm = llm_info
     langs = [x.strip() for x in charts.split(",") if x.strip()] if charts else [lang()]
-    with console.status(L("Writing the report and charts ...", " ...")):
+    with console.status(L("Writing the report and charts ...", "正在写报告和图 ...")):
         folder = nf.save_study(study, out, langs=langs)
     if as_json:
         console.print_json((folder / "factors.json").read_text(encoding="utf-8"))
         return
     _print_factors(study)
-    console.print(f"{L('Folder', '')}: {folder}  [dim]({time.time() - t0:.0f} s)[/]", soft_wrap=True)
+    console.print(f"{L('Folder', '文件夹')}: {folder}  [dim]({time.time() - t0:.0f} s)[/]", soft_wrap=True)
 
 
 def _print_factors(study: Any) -> None:
@@ -534,9 +535,9 @@ def _print_factors(study: Any) -> None:
 
     zh = lang() == "zh"
     t = Table(title=L("News factors (rank IC from the next open; t-statistics are Newey-West)",
-                      "（ IC；t  Newey-West）"))
-    for col, z in (("Factor", ""), ("Verdict", ""), ("IC 1d (t)", "IC 1（t）"), ("IC 5d (t)", "IC 5（t）"),
-                   ("Calendar-date join, 1d", " 1"), ("Inflation (t)", "（t）")):
+                      "新闻因子（从次日开盘算的秩 IC；t 值用 Newey-West）"))
+    for col, z in (("Factor", "因子"), ("Verdict", "结论"), ("IC 1d (t)", "IC 1天（t）"), ("IC 5d (t)", "IC 5天（t）"),
+                   ("Calendar-date join, 1d", "按日历日期对齐 1天"), ("Inflation (t)", "虚增（t）")):
         t.add_column(L(col, z), justify="left" if col in ("Factor", "Verdict") else "right")
     color = {"useful": "green", "weak": "yellow", "noise": "dim"}
     for name in [*nf.NEWS_FACTORS, *nf.PRICE_FACTORS]:
@@ -546,7 +547,7 @@ def _print_factors(study: Any) -> None:
         v = study.verdicts.get(name, {}).get("verdict", "")
         al = (study.pooled_alignment.get(name) or {}).get("h1") or {}
         label = nf.ALL_FACTORS[name].label_zh if zh else nf.ALL_FACTORS[name].label
-        shown = nf.TEXT["zh" if zh else "en"].get(v, "") if v else L("price", "")
+        shown = nf.TEXT["zh" if zh else "en"].get(v, "") if v else L("price", "价格")
         t.add_row(label, f"[{color.get(v, 'white')}]{shown}[/]", nf._ic(p.get("h1")), nf._ic(p.get("h5")),
                   nf._ic(al.get("calendar_close")), nf._ic(al.get("leak")))
     console.print(t)
@@ -583,7 +584,7 @@ def memory_cmd(
     max_tokens: int = typer.Option(400, help="With --export-requests: the reply cap of each request"),
     as_json: bool = typer.Option(False, "--json"),
 ) -> None:
-    """Does the model remember what happened next? Score it named against blind.
+    """Does the model remember what happened next? Score it named against blind. / 检测模型是否记得后来的行情
 
     With --export-requests and --import-results the calls go through a batch runner (a request queue or a batch
     API): export, run them there, import the results, and the report is computed from the cache."""
@@ -603,10 +604,10 @@ def memory_cmd(
             raise typer.Exit(2) from exc
         console.print(L(f"Read {usage['lines']} results: {usage['answers']} answers, {usage['records_unanswered']} "
                         f"records without a usable answer, {usage['tokens_in']:,} tokens in, {usage['tokens_out']:,} out",
-                        f" {usage['lines']} ：{usage['answers']} ，{usage['records_unanswered']} "
-                        f"， {usage['tokens_in']:,} token， {usage['tokens_out']:,} token"))
+                        f"读入 {usage['lines']} 条结果：{usage['answers']} 个回答，{usage['records_unanswered']} 条记录"
+                        f"没有可用回答，输入 {usage['tokens_in']:,} token，输出 {usage['tokens_out']:,} token"))
     try:
-        with console.status(L("Drawing the points and writing the prompts ...", " prompt ...")):
+        with console.status(L("Drawing the points and writing the prompts ...", "抽样并生成 prompt ...")):
             plan = plan_probe(llm, period, pairs, recall, cutoff, **opts)
     except ValueError as exc:
         console.print(f"[red]{escape(str(exc))}[/]")
@@ -615,36 +616,36 @@ def memory_cmd(
         n = mem.export_requests(plan, export_requests, max_tokens=max_tokens)
         console.print(L(f"Wrote {n} requests ({plan.tokens_in:,} tokens in, about {plan.tokens_out:,} out) to "
                         f"{export_requests}. Run them, then score with the same options and --import-results.",
-                        f" {n} （ {plan.tokens_in:,} token， {plan.tokens_out:,}） "
-                        f"{export_requests}。 --import-results 。"), soft_wrap=True)
+                        f"写了 {n} 条请求（输入 {plan.tokens_in:,} token，输出约 {plan.tokens_out:,}）到 "
+                        f"{export_requests}。跑完后用同样的参数加 --import-results 打分。"), soft_wrap=True)
         return
     d = plan.describe()
     cost = d["cost_usd"]
     if plan.settings.get("control_period"):
         ctrl = plan.settings["control_period"]
         console.print(L(f"Control: {ctrl}, the points after the cutoff {cutoff}",
-                        f"：{ctrl}  {cutoff} "))
-    money = (L("free (local model or subscription)", "（）") if plan.free else
-             L("unknown: give --price-in and --price-out", "： --price-in  --price-out") if cost is None
+                        f"对照：{ctrl} 年截止日 {cutoff} 之后的样本"))
+    money = (L("free (local model or subscription)", "免费（本地模型或订阅）") if plan.free else
+             L("unknown: give --price-in and --price-out", "未知：请给 --price-in 和 --price-out") if cost is None
              else f"${cost:.2f}")
     console.print(L(f"{d['calls']} calls for {d['answers_needed']} answers ({d['answers_cached']} cached), about "
                     f"{d['tokens_in']:,} tokens in and {d['tokens_out']:,} out; cost {money}",
-                    f"{d['calls']} ，{d['answers_needed']} （{d['answers_cached']} ）， "
-                    f"{d['tokens_in']:,}  token、{d['tokens_out']:,}  token； {money}"))
+                    f"{d['calls']} 次调用，{d['answers_needed']} 个回答（{d['answers_cached']} 个已缓存），约 "
+                    f"{d['tokens_in']:,} 输入 token、{d['tokens_out']:,} 输出 token；花费 {money}"))
     if estimate:
         if as_json:
             console.print_json(json.dumps(d))
         return
     offline = bool(import_results)
     if plan.calls and not offline and cost is not None and cost > max_cost:
-        console.print(f"[red]{L(f'The estimate is above --max-cost ${max_cost:.2f}; nothing was sent.', f' --max-cost ${max_cost:.2f}，。')}[/]")
+        console.print(f"[red]{L(f'The estimate is above --max-cost ${max_cost:.2f}; nothing was sent.', f'估价超过 --max-cost ${max_cost:.2f}，没有发出任何调用。')}[/]")
         raise typer.Exit(2)
     if plan.calls and not offline and cost is None and not yes:
-        console.print(f"[red]{L('No price is known for this model; give --price-in/--price-out, or --yes to run anyway.', '； --price-in/--price-out， --yes 。')}[/]")
+        console.print(f"[red]{L('No price is known for this model; give --price-in/--price-out, or --yes to run anyway.', '不知道这个模型的价格；请给 --price-in/--price-out，或加 --yes 直接跑。')}[/]")
         raise typer.Exit(2)
     with console.status("...") as st:
         def progress(done: int, total: int) -> None:
-            st.update(L(f"call {done} of {total}", f" {done}/{total} "))
+            st.update(L(f"call {done} of {total}", f"第 {done}/{total} 次调用"))
 
         try:
             res = memory_probe(llm, period, pairs, recall, cutoff, workers=workers, out_dir=out, progress=progress,
@@ -657,7 +658,7 @@ def memory_cmd(
         return
     console.print(Markdown(res.report(lang())))
     if res.folder:
-        console.print(f"{L('Record', '')}: {res.folder}", soft_wrap=True)
+        console.print(f"{L('Record', '记录')}: {res.folder}", soft_wrap=True)
 
 
 from .prompts_cli import app as prompts_app  # noqa: E402 - the sub-command's module imports nothing heavy
@@ -676,7 +677,7 @@ def bench_cmd(
     temperature: float = typer.Option(0.2),
     max_tokens: int = typer.Option(2000),
 ) -> None:
-    """Run rta-bench-1 tasks with an LLM and save each record."""
+    """Run rta-bench-1 tasks with an LLM and save each record. / 用一个 LLM 跑 rta-bench-1 的任务并保存记录"""
     from .bench import SEEDS, TASKS, bench_policy, get_task, need_news, run_task
 
     try:
@@ -687,7 +688,7 @@ def bench_cmd(
 
     def show(obs: dict, reply: dict | None) -> None:
         orders = (reply or {}).get("orders") or []
-        text = ", ".join(f"{o.get('action')} {o.get('symbol')}" for o in orders) or L("hold", "")
+        text = ", ".join(f"{o.get('action')} {o.get('symbol')}" for o in orders) or L("hold", "持有")
         console.print(f"[dim]{obs['day']}[/] {escape(text)}")
 
     try:
@@ -703,9 +704,9 @@ def bench_cmd(
         _print_summary({"ok": True, **res.summary()})
         u = policy.usage  # type: ignore[attr-defined]
         console.print(L(f"{u['calls']} calls, {u['input_tokens']:,} input and {u['output_tokens']:,} output tokens, "
-                        f"{u['failed']} unusable replies", f" {u['calls']} ， {u['input_tokens']:,} token，"
-                        f" {u['output_tokens']:,} token，{u['failed']} "))
-        console.print(L("Submit it: ", "：") + f"ai_trading_agent research submit {res.run_id} --model <name> "
+                        f"{u['failed']} unusable replies", f"调用 {u['calls']} 次，输入 {u['input_tokens']:,} token，"
+                        f"输出 {u['output_tokens']:,} token，{u['failed']} 次回复无法使用"))
+        console.print(L("Submit it: ", "提交：") + f"ai_trading_agent research submit {res.run_id} --model <name> "
                       "--cutoff YYYY-MM", soft_wrap=True)
 
 
@@ -724,7 +725,7 @@ def submit_cmd(
     out: Path = typer.Option(Path("leaderboard/entries"), help="Folder for the entry"),
     force: bool = typer.Option(False, help="Replace an entry that already exists"),
 ) -> None:
-    """Check a benchmark run and write its leaderboard entry."""
+    """Check a benchmark run and write its leaderboard entry. / 校验一次基准运行并写出榜单条目"""
     from .bench import BenchError, make_entry, write_entry
     from .experiment import run_folder
 
@@ -736,7 +737,7 @@ def submit_cmd(
                            memory=mem)
         path = write_entry(entry, out, overwrite=force)
     except BenchError as exc:
-        console.print(f"[red]{L('Not a valid rta-bench-1 run:', ' rta-bench-1 ：')}[/]")
+        console.print(f"[red]{L('Not a valid rta-bench-1 run:', '不是有效的 rta-bench-1 运行：')}[/]")
         for p in exc.problems:
             console.print(f"  - {escape(p)}")
         raise typer.Exit(2) from exc
@@ -744,12 +745,12 @@ def submit_cmd(
         console.print(f"[red]{escape(str(exc))}[/]")
         raise typer.Exit(2) from exc
     m = entry["metrics"]
-    console.print(f"{entry['task']}  {entry['contamination']}  {L('return', '')} {_pct(m.get('total_return'))}  "
-                  f"Sharpe {_num(m.get('sharpe'))}  {L('vs equal weight', '')} "
+    console.print(f"{entry['task']}  {entry['contamination']}  {L('return', '收益')} {_pct(m.get('total_return'))}  "
+                  f"Sharpe {_num(m.get('sharpe'))}  {L('vs equal weight', '相对等权')} "
                   f"{_pct(m.get('excess_vs_equal_weight'))}")
-    console.print(L("Entry: ", "：") + str(path), soft_wrap=True)
+    console.print(L("Entry: ", "条目：") + str(path), soft_wrap=True)
     console.print(L("Open a pull request that adds this file; CI replays it.",
-                    " PR，CI 。"))
+                    "开一个只加这个文件的 PR，CI 会重放并核对它。"))
 
 
 @app.command("leaderboard")
@@ -760,13 +761,13 @@ def leaderboard_cmd(
     as_json: bool = typer.Option(False, "--json"),
     out: Optional[Path] = typer.Option(None, help="Also write the board as JSON to this file"),
 ) -> None:
-    """The model leaderboard: every entry side by side, clean and may-remember apart."""
+    """The model leaderboard: every entry side by side, clean and may-remember apart. / 模型榜单"""
     from .bench import anchor_rows, board, check_entry, default_dir, load_entries, verify_entry
 
     root = directory or default_dir()
     if root is None or not (root / "entries").is_dir():
         console.print(L("No leaderboard folder here; clone the repository or pass --dir.",
-                        " leaderboard ；， --dir 。"))
+                        "这里没有 leaderboard 文件夹；克隆仓库，或用 --dir 指定。"))
         raise typer.Exit(2)
     if anchors:
         try:
@@ -791,15 +792,15 @@ def leaderboard_cmd(
         console.print_json(json.dumps(b))
         raise typer.Exit(1 if bad else 0)
     for period, p in b["periods"].items():
-        for part, title in (("clean", L("clean: after the training cutoff", "：")),
-                            ("may_remember", L("may remember: before the cutoff", "："))):
+        for part, title in (("clean", L("clean: after the training cutoff", "干净：训练截止之后")),
+                            ("may_remember", L("may remember: before the cutoff", "可能记得：训练截止之前"))):
             if not p[part]:
                 continue
             t = Table(title=f"{period} · {title}")
-            for col in (L("Model", ""), L("Blind return", ""), "Sharpe", L("Max DD", ""),
-                        L("vs equal wt", ""), L("Exposure", ""), L("Named return", ""),
-                        L("Named − blind", "−")):
-                t.add_column(col, justify="left" if col in ("Model", "") else "right")
+            for col in (L("Model", "模型"), L("Blind return", "盲测收益"), "Sharpe", L("Max DD", "最大回撤"),
+                        L("vs equal wt", "相对等权"), L("Exposure", "仓位"), L("Named return", "实名收益"),
+                        L("Named − blind", "实名−盲测")):
+                t.add_column(col, justify="left" if col in ("Model", "模型") else "right")
             for r in p[part]:
                 bl, nm = r.get("blind") or {}, r.get("named") or {}
                 t.add_row(escape(r["model"]), _pct(bl.get("total_return")), _num(bl.get("sharpe")),
@@ -812,6 +813,6 @@ def leaderboard_cmd(
                           _pct(a.get("avg_exposure"), sign=False), "", "")
             console.print(t)
     console.print(L(f"Entries: {b['entries']} · models: {b['models']} · with problems: {bad}",
-                    f" {b['entries']}  ·  {b['models']}  ·  {bad} "))
+                    f"条目 {b['entries']} 个 · 模型 {b['models']} 个 · 有问题的 {bad} 个"))
     if bad:
         raise typer.Exit(1)

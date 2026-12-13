@@ -10,7 +10,7 @@ Sources and why they may be republished
   The SEC 8-K item is built from EDGAR's filing index (company, form, item numbers, time), facts rather than text.
 * GDELT, an open dataset: "You may redistribute, rehost, republish, and mirror any of the GDELT datasets in any form",
   with a citation and a link to https://www.gdeltproject.org/. Kept: the title, link, time and tone of articles on
-  business and finance sites that name a stock in ai_trading_agent's lists or the market as a whole.
+  business and finance sites that name a stock in RiskAware's lists or the market as a whole.
 
 SEC (other than its press releases) and BLS refuse requests from shared cloud addresses such as GitHub's runners,
 whatever the User-Agent; ``sec-enforcement``, ``sec-8k`` and ``bls`` work from an ordinary connection.
@@ -427,7 +427,7 @@ class Collector:
             feed = FEEDS[name]
             try:
                 if feed.contact and not self.contact:
-                    raise RuntimeError("SEC and BLS ask for a contact email (--contact-email or ai_trading_agent_CONTACT_EMAIL)")
+                    raise RuntimeError("SEC and BLS ask for a contact email (--contact-email or RISKAWARE_CONTACT_EMAIL)")
                 if feed.kind == "gdelt":
                     rows, state = self._gdelt(feed, state, gdelt_batches)
                     added = self.store.add(rows, 1)

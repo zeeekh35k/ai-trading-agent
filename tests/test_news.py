@@ -6,7 +6,7 @@ from ai_trading_agent.config import NewsConfig
 from ai_trading_agent.news import lexicon as lx
 from ai_trading_agent.news.sources import parse_finviz_news
 from ai_trading_agent.news.verify import analyze_news, cluster_items
-from ai_trading_agent.strategy.risk_aware import ai_trading_agentStrategy
+from ai_trading_agent.strategy.risk_aware import RiskAwareStrategy
 from ai_trading_agent.types import NewsItem, NewsStatus, Regime
 
 NOW = datetime(2026, 11, 11, 20, 0, tzinfo=timezone.utc)
@@ -104,7 +104,7 @@ def held_position_exit(report):
     the hard stop is off, so only a thesis break (the news emergency exit) can sell."""
     ctx = SimpleNamespace(row=lambda s: {"close": 10.0}, profile=SimpleNamespace(hard_stop=None), mode="live",
                           news=lambda s: report, market=SimpleNamespace(regime=Regime.RISK_OFF))
-    return ai_trading_agentStrategy().exit_signal(ctx, "ACME", SimpleNamespace(gain=-0.4))
+    return RiskAwareStrategy().exit_signal(ctx, "ACME", SimpleNamespace(gain=-0.4))
 
 
 def test_a_press_release_repeated_by_others_is_one_source_and_the_company_denial_clears_it():

@@ -45,7 +45,7 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 from .. import marketcal as mc
-from ..config import ai_trading_agent_HOME, NewsConfig
+from ..config import RISKAWARE_HOME, NewsConfig
 from ..types import NewsItem
 from .files import PACKAGE_NEWS_DIR, PERIOD_FILES, news_file
 from .relevance import company_names
@@ -53,11 +53,11 @@ from .verify import NewsReport, analyze_news
 
 log = logging.getLogger(__name__)
 NY = ZoneInfo("America/New_York")
-DEFAULT_ROOT = ai_trading_agent_HOME / "news"
+DEFAULT_ROOT = RISKAWARE_HOME / "news"
 #: The package's own folder, where versions up to 0.7.2 shipped the headline files (still read, see ``news.files``).
 BUNDLE_DIR = PACKAGE_NEWS_DIR
 #: The 2026 headline file (titles only), read-only, where ``news.files`` finds it when this module is imported:
-#: ``$ai_trading_agent_NEWS_DIR``, then ``~/.ai_trading_agent/data/news``, then the package folder. The headlines are licensed and
+#: ``$RISKAWARE_NEWS_DIR``, then ``~/.ai_trading_agent/data/news``, then the package folder. The headlines are licensed and
 #: are not distributed with the package; without a copy this path does not exist and nothing is read.
 BUNDLE_PATH = news_file(PERIOD_FILES[-1])
 #: The earlier years (2020, 2022), found the same way and read together with ``BUNDLE_PATH`` by default.

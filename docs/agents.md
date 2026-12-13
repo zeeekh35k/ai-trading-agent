@@ -93,7 +93,7 @@ The daily job reads the same `.env` as your manual runs, so keep `OPENAI_API_KEY
 
 - macOS: a LaunchAgent in `~/Library/LaunchAgents/io.github.ai-trading-agent.plist`
 - Linux: one line in your crontab, marked `# ai_trading_agent-agents`
-- Windows: a Task Scheduler task named `ai_trading_agentTradingAgents`
+- Windows: a Task Scheduler task named `RiskAwareTradingAgents`
 
 On each wake-up the command checks New York time and does nothing unless it is a trading day, after `execution.run_time` (15:40 by default) and before the close. Then it trades every active agent that has not traded yet today. Waking often instead of once keeps it right across time zones and daylight saving, and a laptop that was asleep at 15:40 catches up when it wakes, as long as the market is still open. A day is traded once: an agent you ran by hand earlier the same day is skipped. If an agent fails (for example, its strategy file raises an error), the others still trade, and it is retried at most three times that day.
 

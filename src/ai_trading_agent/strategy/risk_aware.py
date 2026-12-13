@@ -19,7 +19,7 @@ DIP_SETUPS = {"quality_dip", "ema200_support", "deep_mean_reversion"}
 QUALITY_SENSITIVE = {"quality_dip", "ema200_support"}
 
 
-class ai_trading_agentStrategy(Strategy):
+class RiskAwareStrategy(Strategy):
     name = "risk_aware"
     description = ("Multi-agent long-only strategy: EMA 50/100/200 support, mean reversion, quality dips "
                    "and trend entries, gated by macro regime, event risk, earnings quality and verified news.")

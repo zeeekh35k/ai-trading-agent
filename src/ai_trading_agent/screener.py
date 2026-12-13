@@ -19,9 +19,9 @@ which keeps the screener usable when fundamentals are missing.
 from __future__ import annotations
 
 import math
+from collections.abc import Iterable, Sequence
 from dataclasses import dataclass, field
 from datetime import date, timedelta
-from typing import Iterable, Sequence
 
 import pandas as pd
 

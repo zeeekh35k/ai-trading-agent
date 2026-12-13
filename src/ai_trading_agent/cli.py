@@ -24,13 +24,13 @@ from .config import PROFILE_PRESETS, AppConfig, load_config
 from .utils import fmt_money, fmt_pct, setup_logging
 
 app = typer.Typer(add_completion=False, no_args_is_help=True, rich_markup_mode="rich",
-                  help="AI Trading Agent: macro-aware, risk-first stock trading agents.")
-paper_app = typer.Typer(help="Local paper account", no_args_is_help=True)
+                  help="AI Trading Agent: macro-aware, risk-first stock trading agents. / 风险感知交易智能体")
+paper_app = typer.Typer(help="Local paper account / 本地模拟盘", no_args_is_help=True)
 app.add_typer(paper_app, name="paper")
-news_app = typer.Typer(help="Local news archive for backtests (SEC 8-K, your Benzinga key, CSV).",
+news_app = typer.Typer(help="Local news archive for backtests (SEC 8-K, your Benzinga key, CSV). / 回测用的本地新闻库",
                        no_args_is_help=True)
 app.add_typer(news_app, name="news-history")
-agents_app = typer.Typer(help="Paper-trading agents that run every trading day",
+agents_app = typer.Typer(help="Paper-trading agents that run every trading day / 每个交易日自动运行的模拟盘智能体",
                          invoke_without_command=True)
 app.add_typer(agents_app, name="agents")
 console = Console()
@@ -98,25 +98,25 @@ def init(
     path: Optional[Path] = typer.Option(None, help="Where to write the config (default ./ai_trading_agent.yaml)"),
     yes: bool = typer.Option(False, "--yes", "-y", help="Accept all defaults"),
 ) -> None:
-    """Create a config file with a short wizard."""
+    """Create a config file with a short wizard. / 生成配置文件"""
     target = path or Path.cwd() / "ai_trading_agent.yaml"
     if target.exists() and not yes and not Confirm.ask(f"{target} exists. Overwrite?", default=False):
         raise typer.Exit()
     ask = (lambda q, choices, default: default) if yes else (
         lambda q, choices, default: Prompt.ask(q, choices=choices, default=default))
-    language = ask("Language", ["en", "zh"], S.lang)
+    language = ask("Language / 语言", ["en", "zh"], S.lang)
     S.lang = language
     zh = language == "zh"
-    profile = ask("" if zh else "Risk profile", list(PROFILE_PRESETS), "balanced")
-    broker = ask("" if zh else "Broker",
+    profile = ask("风险档位" if zh else "Risk profile", list(PROFILE_PRESETS), "balanced")
+    broker = ask("券商" if zh else "Broker",
                  ["paper", "alpaca", "public", "tradier", "ibkr", "schwab", "tastytrade", "futu", "tiger", "longbridge"],
                  "paper")
-    preset = ask("" if zh else "Universe", ["megacap", "tech", "defensive", "etf", "sectors", "none"], "megacap")
-    extra = "" if yes else Prompt.ask("（，）" if zh else "Extra symbols (comma separated, optional)",
+    preset = ask("股票池" if zh else "Universe", ["megacap", "tech", "defensive", "etf", "sectors", "none"], "megacap")
+    extra = "" if yes else Prompt.ask("额外股票（逗号分隔，可空）" if zh else "Extra symbols (comma separated, optional)",
                                       default="")
     contact = "" if yes else Prompt.ask(
-        "（SEC/BLS ，）" if zh else "Contact email for SEC/BLS data requests (optional)", default="")
-    llm = False if yes else Confirm.ask(" LLM ？" if zh else "Enable the optional LLM review?", default=False)
+        "联系邮箱（SEC/BLS 要求，可空）" if zh else "Contact email for SEC/BLS data requests (optional)", default="")
+    llm = False if yes else Confirm.ask("启用 LLM 多空辩论复核？" if zh else "Enable the optional LLM review?", default=False)
     provider, model = "anthropic", "claude-opus-5-5"
     if llm:
         provider = Prompt.ask("LLM provider", choices=["anthropic", "openai"], default="anthropic")
@@ -133,14 +133,14 @@ def init(
     target.write_text(text, encoding="utf-8")
     env_example = Path(__file__).resolve().parents[2] / "examples" / ".env.example"
     console.print(Panel.fit(
-        (f" {target}\n\n：\n  ai_trading_agent doctor     \n  ai_trading_agent regime     \n"
-         f"  ai_trading_agent scan       \n  ai_trading_agent backtest   \n  ai_trading_agent run        ")
+        (f"已写入 {target}\n\n下一步：\n  ai_trading_agent doctor     检查环境\n  ai_trading_agent regime     看市场状态\n"
+         f"  ai_trading_agent scan       看今天的信号\n  ai_trading_agent backtest   回测\n  ai_trading_agent run        模拟盘下单")
         if zh else
         (f"Wrote {target}\n\nNext:\n  ai_trading_agent doctor     check your setup\n  ai_trading_agent regime     market regime\n"
          f"  ai_trading_agent scan       today's signals\n  ai_trading_agent backtest   backtest\n  ai_trading_agent run        paper trade"),
         title=T("app.name")))
     if broker != "paper":
-        console.print((" key  .env（ examples/.env.example）。" if zh else
+        console.print(("把券商 key 写进 .env（参考 examples/.env.example）。" if zh else
                        "Put your broker keys in a .env file (see examples/.env.example).")
                       + (f" {env_example}" if env_example.exists() else ""))
 
@@ -148,7 +148,7 @@ def init(
 # ----------------------------------------------------------------------------- doctor
 @app.command()
 def doctor(broker_check: bool = typer.Option(True, "--broker/--no-broker")) -> None:
-    """Check Python, packages, data sources and the broker connection."""
+    """Check Python, packages, data sources and the broker connection. / 检查环境"""
     c = cfg()
     tbl = Table(title=T("doctor.title"), show_lines=False)
     tbl.add_column("Check")
@@ -227,7 +227,7 @@ def _events_table(events, today: date) -> Table:
     for col in ("events.date", "events.event", "events.time", "events.impact", "events.in"):
         tbl.add_column(T(col))
     for ev in events:
-        name = i18n.event(ev.kind, S.lang) + (" " + ("+ " if S.lang == "zh" else "+ projections")
+        name = i18n.event(ev.kind, S.lang) + (" " + ("+ 经济预测" if S.lang == "zh" else "+ projections")
                                               if "projections" in ev.name else "")
         if ev.estimated:
             name += f" ({T('events.estimated')})"
@@ -239,7 +239,7 @@ def _events_table(events, today: date) -> Table:
 
 @app.command()
 def regime() -> None:
-    """Market regime: VIX, term structure, fear & greed, breadth, FOMC/CPI windows."""
+    """Market regime: VIX, term structure, fear & greed, breadth, FOMC/CPI windows. / 市场状态"""
     from .engine import MarketData
 
     c = cfg()
@@ -254,7 +254,7 @@ def regime() -> None:
 def calendar(days: int = typer.Option(45, help="Days ahead"),
              refresh: bool = typer.Option(False, help="Fetch the latest BLS / Fed / BEA calendars"),
              earnings: bool = typer.Option(False, help="Also list earnings dates of the watchlist (slower)")) -> None:
-    """Upcoming FOMC, CPI, jobs report, PPI, GDP, PCE and earnings."""
+    """Upcoming FOMC, CPI, jobs report, PPI, GDP, PCE and earnings. / 宏观日历与财报日"""
     from .data.events import EventCalendar
     from .utils import DiskCache
 
@@ -276,7 +276,7 @@ def calendar(days: int = typer.Option(45, help="Days ahead"),
                 snap = fp.snapshot(s)
                 if snap and snap.next_earnings_date and snap.next_earnings_date <= date.today() + timedelta(days=days):
                     rows.append((snap.next_earnings_date, s))
-        tbl = Table(title="Earnings" if S.lang == "en" else "")
+        tbl = Table(title="Earnings" if S.lang == "en" else "财报日")
         tbl.add_column(T("events.date"))
         tbl.add_column(T("col.symbol"))
         for d, s in sorted(rows):
@@ -286,7 +286,7 @@ def calendar(days: int = typer.Option(45, help="Days ahead"),
 
 @app.command()
 def news(symbol: str, show_all: bool = typer.Option(False, "--all", help="Show single-source and opinion stories")) -> None:
-    """Cross-verified news for one symbol (Finviz + RSS + SEC filings)."""
+    """Cross-verified news for one symbol (Finviz + RSS + SEC filings). / 交叉验证新闻"""
     from .news.relevance import company_names
     from .news.sources import NewsCollector
     from .news.verify import analyze_news
@@ -306,7 +306,7 @@ def news(symbol: str, show_all: bool = typer.Option(False, "--all", help="Show s
     console.print(f"[dim]{T('news.sources')}: " + ", ".join(f"{k} {v}" for k, v in rep.sources.items()) + "[/]")
     if rep.off_topic:
         console.print(f"[dim]{rep.off_topic} " + ("headlines about other companies or the market were ignored"
-                                                  if S.lang == "en" else "") + "[/]")
+                                                  if S.lang == "en" else "条讲其他公司或大盘的新闻已忽略") + "[/]")
     if rep.red_flags_confirmed or rep.red_flags_unconfirmed or rep.red_flags_denied:
         console.print(f"[bold red]{T('news.flags')}:[/] confirmed {rep.red_flags_confirmed}, "
                       f"single-source {rep.red_flags_unconfirmed}"
@@ -350,7 +350,7 @@ def _signals_table(signals, title: str) -> Table:
 def scan(symbols: Optional[str] = typer.Option(None, help="Comma-separated symbols (default: the universe)"),
          strategy: Optional[str] = typer.Option(None, help="Strategy name or path.py:Class"),
          min_conviction: float = typer.Option(0.0, help="Hide buy signals below this conviction")) -> None:
-    """Today's signals for the watchlist (no account needed)."""
+    """Today's signals for the watchlist (no account needed). / 今日信号"""
     eng = _engine(strategy)
     syms = [s.strip().upper() for s in symbols.split(",")] if symbols else None
     with console.status("Running agents..."):
@@ -366,7 +366,7 @@ def scan(symbols: Optional[str] = typer.Option(None, help="Comma-separated symbo
 
 @app.command()
 def analyze(symbol: str) -> None:
-    """Explain what every agent thinks about one symbol."""
+    """Explain what every agent thinks about one symbol. / 单只股票的完整分析"""
     eng = _engine()
     symbol = symbol.upper()
     with console.status(f"Analyzing {symbol}..."):
@@ -459,7 +459,7 @@ def run(dry_run: bool = typer.Option(False, "--dry-run", help="Plan only, send n
         live: bool = typer.Option(False, "--live", help="Allow a LIVE account (also needs execution.mode: live)"),
         yes: bool = typer.Option(False, "--yes", "-y", help="Do not ask before sending live orders"),
         strategy: Optional[str] = typer.Option(None, help="Strategy name or path.py:Class")) -> None:
-    """Run one trading cycle: signals -> risk manager -> guards -> orders."""
+    """Run one trading cycle: signals -> risk manager -> guards -> orders. / 运行一次交易循环"""
     c = cfg()
     mode = "dry-run" if dry_run else ("live" if live else c.execution.mode)
     eng = _engine(strategy)
@@ -483,13 +483,13 @@ def run(dry_run: bool = typer.Option(False, "--dry-run", help="Plan only, send n
 
 @app.command()
 def plan(strategy: Optional[str] = typer.Option(None)) -> None:
-    """Preview today's orders against your broker account (sends nothing)."""
+    """Preview today's orders against your broker account (sends nothing). / 预演今天的订单"""
     run(dry_run=True, live=False, yes=False, strategy=strategy)
 
 
 @app.command()
 def portfolio() -> None:
-    """Account, positions, weights and open orders."""
+    """Account, positions, weights and open orders. / 账户与持仓"""
     from .brokers import make_broker
     from .universe import sector_of
 
@@ -524,7 +524,7 @@ def portfolio() -> None:
 @app.command()
 def schedule(print_cron: bool = typer.Option(False, help="Print a cron line instead of running"),
              live: bool = typer.Option(False, "--live")) -> None:
-    """Run the cycle every trading day at execution.run_time (New York time)."""
+    """Run the cycle every trading day at execution.run_time (New York time). / 每个交易日定时运行"""
     c = cfg()
     hh, mm = (int(x) for x in c.execution.run_time.split(":"))
     if print_cron:
@@ -569,7 +569,7 @@ def backtest(
                                         "overnight gap, square-root market impact and a 1% volume cap; docs/costs.md)"
                                         "; default: backtest.cost_model in the config"),
 ) -> None:
-    """Backtest one or more strategies with the same risk engine."""
+    """Backtest one or more strategies with the same risk engine. / 回测与策略对比"""
     from rich.progress import Progress
 
     from .backtest.engine import Backtester
@@ -644,7 +644,7 @@ def backtest(
 # ----------------------------------------------------------------------------- strategies / brokers
 @app.command()
 def strategies() -> None:
-    """List built-in strategies."""
+    """List built-in strategies. / 内置策略"""
     from .strategy import list_strategies
 
     tbl = Table()
@@ -668,7 +668,7 @@ def lab_cmd(
     check_only: bool = typer.Option(False, "--check-only", help="Only check the code; do not run it"),
     save: Optional[str] = typer.Option(None, help="Keep the strategy under this name in ~/.ai_trading_agent/strategies/ai"),
 ) -> None:
-    """Check a strategy for look-ahead and side effects, then backtest it in a separate process."""
+    """Check a strategy for look-ahead and side effects, then backtest it in a separate process. / 检查并回测策略代码"""
     from rich.markup import escape
 
     from . import lab
@@ -714,7 +714,7 @@ def lab_cmd(
 
 @app.command("new-strategy")
 def new_strategy(name: str, path: Optional[Path] = typer.Option(None)) -> None:
-    """Create a strategy file from a template."""
+    """Create a strategy file from a template. / 生成自定义策略模板"""
     from .strategy.loader import STRATEGY_TEMPLATE
 
     target = path or Path.cwd() / f"{name}.py"
@@ -728,7 +728,7 @@ def new_strategy(name: str, path: Optional[Path] = typer.Option(None)) -> None:
 
 @app.command()
 def brokers() -> None:
-    """Supported brokers and what each needs."""
+    """Supported brokers and what each needs. / 支持的券商"""
     from .brokers import BROKERS
 
     mods = {"ibkr": "ib_async", "schwab": "schwab", "tastytrade": "tastytrade", "futu": "futu", "tiger": "tigeropen",
@@ -748,7 +748,7 @@ def brokers() -> None:
 
 @app.command()
 def halt(reason: str = typer.Argument("manual halt")) -> None:
-    """Kill switch: block all order submission until `ai_trading_agent resume`."""
+    """Kill switch: block all order submission until `ai_trading_agent resume`. / 一键暂停交易"""
     from .guards import halt as _halt
 
     _halt(reason)
@@ -757,7 +757,7 @@ def halt(reason: str = typer.Argument("manual halt")) -> None:
 
 @app.command()
 def resume() -> None:
-    """Re-enable order submission."""
+    """Re-enable order submission. / 恢复交易"""
     from .guards import resume as _resume
 
     _resume()
@@ -778,9 +778,9 @@ def dashboard(
     port: int = typer.Option(8501),
     host: Optional[str] = typer.Option(
         None, "--host", help="Listen address. 127.0.0.1 (the default) lets only this computer in; 0.0.0.0 also the "
-                             "same Wi-Fi. Phones elsewhere: see `ai_trading_agent phone`."),
+                             "same Wi-Fi. Phones elsewhere: see `ai_trading_agent phone`. / 监听地址"),
 ) -> None:
-    """Open the web dashboard (needs the [dashboard] extra)."""
+    """Open the web dashboard (needs the [dashboard] extra). / 打开网页看板"""
     if importlib.util.find_spec("streamlit") is None:
         console.print('Install it first: pip install "ai-trading-agent[dashboard]"', markup=False)
         raise typer.Exit(1)
@@ -793,13 +793,13 @@ def dashboard(
     script = Path(__file__).parent / "dashboard" / ("ai_trading_agent_asgi.py" if gated else "app.py")
     if not gated:
         console.print(_L("Phone access needs Streamlit 1.59 or newer: pip install -U \"streamlit>=1.59\"",
-                         " Streamlit 1.59 ：pip install -U \"streamlit>=1.59\""),
+                         "手机访问需要 Streamlit 1.59 或更新版本：pip install -U \"streamlit>=1.59\""),
                       style="yellow", markup=False)
     env = dict(os.environ)
     if S.config_path:
-        env["ai_trading_agent_CONFIG"] = str(Path(S.config_path).resolve())
-    env["ai_trading_agent_LANG"] = S.lang
-    env["ai_trading_agent_DASHBOARD_HOST"], env["ai_trading_agent_DASHBOARD_PORT"] = host, str(port)
+        env["RISKAWARE_CONFIG"] = str(Path(S.config_path).resolve())
+    env["RISKAWARE_LANG"] = S.lang
+    env["RISKAWARE_DASHBOARD_HOST"], env["RISKAWARE_DASHBOARD_PORT"] = host, str(port)
     from .dashboard.ui import THEME_FLAGS
 
     subprocess.run([sys.executable, "-m", "streamlit", "run", str(script), "--server.port", str(port),
@@ -811,7 +811,7 @@ def _L(en: str, zh: str) -> str:
     return zh if S.lang == "zh" else en
 
 
-phone_app = typer.Typer(help="Open the dashboard on your phone, at home or away",
+phone_app = typer.Typer(help="Open the dashboard on your phone, at home or away / 在手机上用看板",
                         invoke_without_command=True)
 app.add_typer(phone_app, name="phone")
 
@@ -821,48 +821,48 @@ def _phone_status(port: int, show_qr: bool = True) -> None:
 
     on = phone.enabled()
     ts = phone.tailscale_status(port)
-    console.print(f"[bold]{_L('Phone access', '')}[/]  "
-                  + ("[green]on · [/]" if on else "[dim]off · [/]"))
+    console.print(f"[bold]{_L('Phone access', '手机访问')}[/]  "
+                  + ("[green]on · 开[/]" if on else "[dim]off · 关[/]"))
     if not on:
         console.print(_L("Turn it on with `ai_trading_agent phone on`, or on the dashboard's Phone page.",
-                         " `ai_trading_agent phone on` ，「」。"), markup=False)
+                         "用 `ai_trading_agent phone on` 打开，或在看板的「手机」页打开。"), markup=False)
         return
-    console.print(f"{_L('Access code', '')}  [bold cyan]{phone.access_code()}[/]")
+    console.print(f"{_L('Access code', '访问码')}  [bold cyan]{phone.access_code()}[/]")
     if not ts["installed"]:
         console.print(_L(f"Tailscale is not installed: {phone.TS_DOWNLOAD} (or use the same Wi-Fi: "
                          "ai_trading_agent dashboard --host 0.0.0.0)",
-                         f" Tailscale：{phone.TS_DOWNLOAD}（ Wi-Fi ：ai_trading_agent dashboard --host 0.0.0.0）"),
+                         f"没装 Tailscale：{phone.TS_DOWNLOAD}（或只在同一个 Wi-Fi 用：ai_trading_agent dashboard --host 0.0.0.0）"),
                       markup=False)
     elif not ts["running"]:
         console.print(_L("Tailscale is installed but not running: open it and log in.",
-                         "Tailscale ：。"), markup=False)
+                         "Tailscale 已安装但没在运行：打开它并登录。"), markup=False)
     elif not ts["serve"]:
         console.print(_L(f"Give the dashboard an https address: ai_trading_agent phone tailscale --port {port}",
-                         f" https ：ai_trading_agent phone tailscale --port {port}"), markup=False)
+                         f"给看板一个 https 地址：ai_trading_agent phone tailscale --port {port}"), markup=False)
     url = phone.phone_url(port, ts)
     if url:
-        console.print(f"{_L('On the phone', '')}  {url}", markup=False, highlight=False)
+        console.print(f"{_L('On the phone', '手机上打开')}  {url}", markup=False, highlight=False)
         if ts.get("funnel"):
             console.print(_L("Tailscale Funnel is on: this address is open to the internet; the access code still "
-                             "protects it.", "Tailscale Funnel ：，。"),
+                             "protects it.", "Tailscale Funnel 已开：这个地址在公网上也能打开，访问码仍然保护着它。"),
                           style="yellow", markup=False)
         if show_qr:
             console.print(_L("Scan it with the phone's camera (Tailscale on, same account):",
-                             "（ Tailscale，）："), markup=False)
+                             "用手机相机扫码（手机上开着 Tailscale，同一个账号）："), markup=False)
             if not phone.qr_terminal(phone.login_link(url)):
                 console.print(phone.login_link(url), markup=False, highlight=False)
 
 
 @phone_app.callback()
 def phone_main(ctx: typer.Context, port: int = typer.Option(8501, help="The dashboard's port")) -> None:
-    """Phone access: status, code and the QR code to scan."""
+    """Phone access: status, code and the QR code to scan. / 手机访问：状态、访问码和二维码"""
     if ctx.invoked_subcommand is None:
         _phone_status(port)
 
 
 @phone_app.command("on")
 def phone_on(port: int = typer.Option(8501, help="The dashboard's port")) -> None:
-    """Let your phone in with the access code."""
+    """Let your phone in with the access code. / 打开手机访问"""
     from . import phone
 
     phone.set_enabled(True)
@@ -871,53 +871,53 @@ def phone_on(port: int = typer.Option(8501, help="The dashboard's port")) -> Non
 
 @phone_app.command("off")
 def phone_off() -> None:
-    """Only this computer opens the dashboard again."""
+    """Only this computer opens the dashboard again. / 关闭手机访问"""
     from . import phone
 
     phone.set_enabled(False)
     console.print(_L("Phone access is off. Phones that logged in stay logged in for when you turn it on again; "
                      "`ai_trading_agent phone sign-out` logs them out.",
-                     "。；`ai_trading_agent phone sign-out` 。"),
+                     "手机访问已关闭。登录过的手机在你再次打开时仍保持登录；`ai_trading_agent phone sign-out` 让它们退出。"),
                   markup=False)
 
 
 @phone_app.command("new-code")
 def phone_new_code() -> None:
-    """A new access code; every phone logs in again."""
+    """A new access code; every phone logs in again. / 换一个访问码（所有手机重新登录）"""
     from . import phone
 
-    console.print(f"{_L('New access code', '')}  [bold cyan]{phone.new_access_code()}[/]")
+    console.print(f"{_L('New access code', '新访问码')}  [bold cyan]{phone.new_access_code()}[/]")
 
 
 @phone_app.command("sign-out")
 def phone_sign_out() -> None:
-    """Log every phone out; the code stays."""
+    """Log every phone out; the code stays. / 让所有手机退出登录"""
     from . import phone
 
     phone.sign_out_all()
-    console.print(_L("Every phone is logged out.", "。"), markup=False)
+    console.print(_L("Every phone is logged out.", "所有手机都已退出登录。"), markup=False)
 
 
 @phone_app.command("tailscale")
 def phone_tailscale(port: int = typer.Option(8501, help="The dashboard's port"),
                     off: bool = typer.Option(False, "--off", help="Stop forwarding")) -> None:
-    """Give the dashboard an https address in your tailnet (tailscale serve)."""
+    """Give the dashboard an https address in your tailnet (tailscale serve). / 用 Tailscale 给看板一个 https 地址"""
     from . import phone
 
     res = phone.tailscale_serve(port, not off)
     if res.get("ok"):
         if off:
-            console.print(_L("Stopped forwarding.", "。"), markup=False)
+            console.print(_L("Stopped forwarding.", "已停止转发。"), markup=False)
         else:
             _phone_status(port)
         return
     err = res.get("error")
-    msg = {"not_installed": _L(f"Install Tailscale first: {phone.TS_DOWNLOAD}", f" Tailscale：{phone.TS_DOWNLOAD}"),
-           "not_running": _L("Open Tailscale and log in first.", " Tailscale 。"),
+    msg = {"not_installed": _L(f"Install Tailscale first: {phone.TS_DOWNLOAD}", f"先装 Tailscale：{phone.TS_DOWNLOAD}"),
+           "not_running": _L("Open Tailscale and log in first.", "先打开 Tailscale 并登录。"),
            "busy": _L(f"Port 443 of this computer already forwards to {res.get('busy')}.",
-                      f" 443  {res.get('busy')}。"),
+                      f"这台电脑的 443 端口已经转发到 {res.get('busy')}。"),
            "enable_https": _L(f"Turn on HTTPS for your tailnet first: {res.get('link')} , then run this again.",
-                              f" tailnet  HTTPS：{res.get('link')} ，。")}.get(
+                              f"先给你的 tailnet 开 HTTPS：{res.get('link')} ，然后再运行一次。")}.get(
         err, (res.get("output") or "tailscale serve failed")[-400:])
     console.print(msg, style="red", markup=False)
     raise typer.Exit(1)
@@ -925,7 +925,7 @@ def phone_tailscale(port: int = typer.Option(8501, help="The dashboard's port"),
 
 @app.command()
 def mcp() -> None:
-    """Serve the agents to Claude or any MCP client over stdio (needs the [mcp] extra). / MCP """
+    """Serve the agents to Claude or any MCP client over stdio (needs the [mcp] extra). / MCP 服务器"""
     if importlib.util.find_spec("mcp") is None:
         console.print('Install it first: pip install "ai-trading-agent[mcp]"', style="red", markup=False)
         raise typer.Exit(1)
@@ -948,7 +948,7 @@ def mcp_setup(client: str = typer.Argument(..., help="claude-code, claude-deskto
               do_apply: bool = typer.Option(False, "--apply", help="register it now instead of printing the command"),
               tool: Optional[str] = typer.Option(None, "--command", help="the client's executable or wrapper, "
                                                                          "e.g. agyw")) -> None:
-    """Connect the MCP server to Claude, Codex (ChatGPT login), Gemini CLI or Antigravity."""
+    """Connect the MCP server to Claude, Codex (ChatGPT login), Gemini CLI or Antigravity. / 把 MCP 接到 AI 客户端"""
     import json
     import shlex
 
@@ -980,7 +980,7 @@ def llm_check(choice: str = typer.Argument("openai:gpt-5.6-luna", help="provider
               base_url: Optional[str] = typer.Option(None, "--base-url"),
               key_env: Optional[str] = typer.Option(None, "--key-env"),
               command: Optional[str] = typer.Option(None, "--command", help="for the -cli choices")) -> None:
-    """Send one sample review to an LLM and show its answer: checks a key or a local model."""
+    """Send one sample review to an LLM and show its answer: checks a key or a local model. / 测试 LLM 连接"""
     from .llm import llm_config, make_reviewer
     from .types import Action, Signal
 
@@ -1012,7 +1012,7 @@ def llm_check(choice: str = typer.Argument("openai:gpt-5.6-luna", help="provider
 
 @app.command("config")
 def show_config() -> None:
-    """Print the resolved configuration."""
+    """Print the resolved configuration. / 显示当前配置"""
     import yaml
 
     c = cfg()
@@ -1029,15 +1029,15 @@ def _arena():
     return Arena(base_cfg=cfg())
 
 
-_PROFILE_ZH = {"conservative": "", "balanced": "", "aggressive": ""}
+_PROFILE_ZH = {"conservative": "保守", "balanced": "平衡", "aggressive": "激进"}
 
 
 def _lb_table(rows: list[dict], title: str) -> Table:
     zh = S.lang == "zh"
     tbl = Table(title=title)
-    for h in (("#", "#"), ("Agent", ""), ("Strategy", ""), ("Profile", ""), ("Equity", ""),
-              ("Return", ""), ("Today", ""), ("Max DD", ""), ("vs SPY", " SPY"),
-              ("Invested", ""), ("Days", ""), ("Last run", "")):
+    for h in (("#", "#"), ("Agent", "智能体"), ("Strategy", "策略"), ("Profile", "档位"), ("Equity", "净值"),
+              ("Return", "收益"), ("Today", "今日"), ("Max DD", "最大回撤"), ("vs SPY", "对比 SPY"),
+              ("Invested", "持股"), ("Days", "天数"), ("Last run", "上次运行")):
         tbl.add_column(h[1] if zh else h[0], justify="right" if h[0] in ("Equity", "Return", "Today", "Max DD",
                                                                           "vs SPY", "Invested", "Days") else "left")
     for r in rows:
@@ -1055,49 +1055,49 @@ def _lb_table(rows: list[dict], title: str) -> Table:
 
 @agents_app.callback()
 def agents_main(ctx: typer.Context) -> None:
-    """Paper-trading agents: each one is a strategy with its own local paper account."""
+    """Paper-trading agents: each one is a strategy with its own local paper account. / 模拟盘智能体"""
     if ctx.invoked_subcommand is None:
         agents_list()
 
 
 @agents_app.command("list")
 def agents_list() -> None:
-    """Leaderboard of all agents."""
+    """Leaderboard of all agents. / 排行榜"""
     arena = _arena()
     if not arena.load():
         console.print("No agents yet. Create four starter agents with `ai_trading_agent agents init`, or your own with "
                       "`ai_trading_agent agents add NAME --strategy ...`." if S.lang == "en" else
-                      "。 `ai_trading_agent agents init` ， `ai_trading_agent agents add  --strategy ...` "
-                      "。")
+                      "还没有智能体。用 `ai_trading_agent agents init` 创建四个示例，或者用 `ai_trading_agent agents add 名字 --strategy ...` "
+                      "创建你自己的。")
         return
     with console.status("Loading SPY for comparison..."):
         bench = arena.benchmark()
-    console.print(_lb_table(arena.leaderboard(bench), "Paper-trading agents" if S.lang == "en" else ""))
+    console.print(_lb_table(arena.leaderboard(bench), "Paper-trading agents" if S.lang == "en" else "模拟盘智能体"))
     st = arena.schedule_status()
     from .arena import state_text
     from .scheduler import installed
 
     zh = S.lang == "zh"
     on = installed()
-    console.print(("：" if zh else "Daily run: ")
-                  + (f"[green]{'' if zh else 'installed'}[/]" if on else
-                     f"[yellow]{'' if zh else 'not installed'}[/] (`ai_trading_agent agents schedule --install`)")
-                  + (f" ·  {st['run_time']} · " if zh else f" · {st['run_time']} New York · ")
+    console.print(("每日运行：" if zh else "Daily run: ")
+                  + (f"[green]{'已开启' if zh else 'installed'}[/]" if on else
+                     f"[yellow]{'未开启' if zh else 'not installed'}[/] (`ai_trading_agent agents schedule --install`)")
+                  + (f" · 纽约时间 {st['run_time']} · " if zh else f" · {st['run_time']} New York · ")
                   + state_text(st["state"], S.lang))
 
 
 @agents_app.command("init")
 def agents_init() -> None:
-    """Create four starter agents (steady, momentum, breakout, fear-buyer)."""
+    """Create four starter agents (steady, momentum, breakout, fear-buyer). / 创建四个示例智能体"""
     added = _arena().add_starters()
     if not added:
-        console.print("The starter agents already exist." if S.lang == "en" else "。")
+        console.print("The starter agents already exist." if S.lang == "en" else "示例智能体已经存在。")
     for a in added:
         console.print(f"[green]+[/] {a.name}: {a.strategy} · {a.profile} · {a.universe_label} · {fmt_money(a.cash)}")
     if added:
         console.print("Next: `ai_trading_agent agents run` trades them once now; `ai_trading_agent agents schedule --install` runs "
                       "them every trading day." if S.lang == "en" else
-                      "：`ai_trading_agent agents run` ；`ai_trading_agent agents schedule --install` 。")
+                      "下一步：`ai_trading_agent agents run` 现在跑一次；`ai_trading_agent agents schedule --install` 让它们每个交易日自动运行。")
 
 
 @agents_app.command("add")
@@ -1120,7 +1120,7 @@ def agents_add(
                                                                            "or wrapper to run"),
     overwrite: bool = typer.Option(False, "--overwrite", help="replace an agent with the same name"),
 ) -> None:
-    """Create a paper-trading agent from any strategy, including your own file."""
+    """Create a paper-trading agent from any strategy, including your own file. / 新建智能体"""
     import yaml
 
     from .arena import AgentSpec
@@ -1154,7 +1154,7 @@ def agents_llm(name: str, choice: str = typer.Argument(..., help="openai:gpt-5.6
                base_url: Optional[str] = typer.Option(None, "--base-url"),
                key_env: Optional[str] = typer.Option(None, "--key-env"),
                command: Optional[str] = typer.Option(None, "--command", help="for the -cli choices")) -> None:
-    """Give an agent an LLM review board, or turn it off."""
+    """Give an agent an LLM review board, or turn it off. / 设置智能体的 LLM 复核"""
     try:
         spec = _arena().set_llm(name, None if choice == "config" else choice, base_url, key_env, command)
     except (KeyError, ValueError) as exc:
@@ -1168,7 +1168,8 @@ def agents_why(name: str, symbol: Optional[str] = typer.Argument(None, help="onl
                limit: int = typer.Option(10, "--limit", "-n"),
                prompt: bool = typer.Option(False, "--prompt", help="also print the prompt sent to the LLM and its "
                                                                    "raw reply")) -> None:
-    """How an agent made its latest decisions: setups, the risk check and the LLM's bull, bear and judge."""
+    """How an agent made its latest decisions: setups, the risk check and the LLM's bull, bear and judge.
+    / 智能体是怎么做决定的"""
     arena = _arena()
     try:
         arena.get(name)
@@ -1178,25 +1179,25 @@ def agents_why(name: str, symbol: Optional[str] = typer.Argument(None, help="onl
     zh = S.lang == "zh"
     rows = arena.decisions(name, symbol, limit, with_prompts=prompt)
     if not rows:
-        console.print("No decisions yet." if not zh else "。")
+        console.print("No decisions yet." if not zh else "还没有决策记录。")
         return
     for r in rows:
-        ok = "[green]" + ("accepted" if not zh else "") + "[/]" if r["accepted"] else \
-            "[yellow]" + ("blocked" if not zh else "") + f"[/] ({r['reject_reason']})"
-        lines = [f"{r['action']} · {'conviction' if not zh else ''} {r['strength']:.2f} · {ok}",
-                 f"[dim]{'setups' if not zh else ''}:[/] {', '.join(i18n.setup(s, S.lang) for s in r['setups'])}",
-                 f"[dim]{'why' if not zh else ''}:[/] {r['reason']}"]
+        ok = "[green]" + ("accepted" if not zh else "通过") + "[/]" if r["accepted"] else \
+            "[yellow]" + ("blocked" if not zh else "被拦下") + f"[/] ({r['reject_reason']})"
+        lines = [f"{r['action']} · {'conviction' if not zh else '信心'} {r['strength']:.2f} · {ok}",
+                 f"[dim]{'setups' if not zh else '形态'}:[/] {', '.join(i18n.setup(s, S.lang) for s in r['setups'])}",
+                 f"[dim]{'why' if not zh else '理由'}:[/] {r['reason']}"]
         rv = r.get("llm")
         if rv:
             if rv.get("error") and rv.get("adjustment") is None:
                 lines.append(f"[red]LLM {rv['model']}: {rv['error']}[/]")
             else:
                 verdict = (f"[red]VETO[/] {rv['veto_reason']}" if rv.get("veto")
-                           else f"{'adjustment' if not zh else ''} {rv['adjustment']:+.2f}")
+                           else f"{'adjustment' if not zh else '调整'} {rv['adjustment']:+.2f}")
                 lines += [f"[bold]LLM {rv['model']}[/] · {verdict} · {rv['latency_ms']} ms",
-                          f"[green]{'bull' if not zh else ''}:[/] {rv['bull']}",
-                          f"[red]{'bear' if not zh else ''}:[/] {rv['bear']}",
-                          f"[cyan]{'judge' if not zh else ''}:[/] {rv['summary']}"]
+                          f"[green]{'bull' if not zh else '多方'}:[/] {rv['bull']}",
+                          f"[red]{'bear' if not zh else '空方'}:[/] {rv['bear']}",
+                          f"[cyan]{'judge' if not zh else '裁判'}:[/] {rv['summary']}"]
             if prompt:
                 lines += ["[dim]--- prompt ---[/]", rv.get("prompt") or "", "[dim]--- raw reply ---[/]",
                           rv.get("raw") or ""]
@@ -1206,7 +1207,7 @@ def agents_why(name: str, symbol: Optional[str] = typer.Argument(None, help="onl
 @agents_app.command("remove")
 def agents_remove(name: str, keep_data: bool = typer.Option(False, "--keep-data", help="keep the account files"),
                   yes: bool = typer.Option(False, "--yes", "-y")) -> None:
-    """Delete an agent and its paper account."""
+    """Delete an agent and its paper account. / 删除智能体"""
     if not yes and not Confirm.ask(f"Delete agent '{name}'" + ("" if keep_data else " and its paper account") + "?",
                                    default=False):
         raise typer.Exit()
@@ -1220,7 +1221,7 @@ def agents_remove(name: str, keep_data: bool = typer.Option(False, "--keep-data"
 
 @agents_app.command("reset")
 def agents_reset(name: str, yes: bool = typer.Option(False, "--yes", "-y")) -> None:
-    """Start an agent over with its starting cash."""
+    """Start an agent over with its starting cash. / 重置智能体的模拟账户"""
     if not yes and not Confirm.ask(f"Reset '{name}' to its starting cash and forget its history?", default=False):
         raise typer.Exit()
     try:
@@ -1233,21 +1234,21 @@ def agents_reset(name: str, yes: bool = typer.Option(False, "--yes", "-y")) -> N
 
 @agents_app.command("pause")
 def agents_pause(name: str) -> None:
-    """Skip an agent in daily runs."""
+    """Skip an agent in daily runs. / 暂停"""
     _arena().set_enabled(name, False)
     console.print(f"{name}: paused")
 
 
 @agents_app.command("resume")
 def agents_resume(name: str) -> None:
-    """Include an agent in daily runs again."""
+    """Include an agent in daily runs again. / 恢复"""
     _arena().set_enabled(name, True)
     console.print(f"{name}: active")
 
 
 @agents_app.command("show")
 def agents_show(name: str) -> None:
-    """Positions, recent orders and the equity history of one agent."""
+    """Positions, recent orders and the equity history of one agent. / 查看单个智能体"""
     from .journal import Journal
 
     arena = _arena()
@@ -1287,7 +1288,7 @@ def agents_run(
     cwd: Optional[Path] = typer.Option(None, "--cwd", help="change to this folder first (for .env and the config)"),
     verbose: bool = typer.Option(False, "--details", help="print every agent's full report"),
 ) -> None:
-    """Run the agents once now on their paper accounts."""
+    """Run the agents once now on their paper accounts. / 现在运行一次"""
     if cwd:
         os.chdir(cwd)
         S.cfg = None
@@ -1305,7 +1306,7 @@ def agents_run(
         send(cfg().notify, "AI Trading Agent, daily paper run:\n" + "\n".join(lines))
         return
     if not arena.load():
-        console.print("No agents yet: `ai_trading_agent agents init`." if S.lang == "en" else "：`ai_trading_agent agents init`。")
+        console.print("No agents yet: `ai_trading_agent agents init`." if S.lang == "en" else "还没有智能体：`ai_trading_agent agents init`。")
         raise typer.Exit(1)
     with console.status("Running agents...") as status:
         try:
@@ -1314,7 +1315,7 @@ def agents_run(
         except (KeyError, RuntimeError) as exc:
             console.print(f"[red]{exc.args[0]}[/]")
             raise typer.Exit(1) from exc
-    tbl = Table(title="Agents run" if S.lang == "en" else "")
+    tbl = Table(title="Agents run" if S.lang == "en" else "本次运行")
     for h in ("Agent", "Regime", "Equity", "Signals", "Orders", "Filled", "Blocked", "Errors"):
         tbl.add_column(h)
     for r in runs:
@@ -1332,7 +1333,7 @@ def agents_run(
 @agents_app.command("schedule")
 def agents_schedule(install: bool = typer.Option(False, "--install", help="run the agents every trading day"),
                     uninstall: bool = typer.Option(False, "--uninstall", help="remove the background job")) -> None:
-    """Run every agent automatically each trading day (macOS, Linux, Windows)."""
+    """Run every agent automatically each trading day (macOS, Linux, Windows). / 每个交易日自动运行"""
     from . import scheduler
 
     arena = _arena()
@@ -1345,7 +1346,7 @@ def agents_schedule(install: bool = typer.Option(False, "--install", help="run t
         if not arena.load():
             arena.add_starters()
             console.print("No agents yet, so the four starter agents were created." if S.lang == "en" else
-                          "，。")
+                          "还没有智能体，已创建四个示例智能体。")
         config = Path(cfg().source_path) if cfg().source_path else None
         try:
             what = scheduler.install(Path.cwd(), arena.log_file.parent / "scheduler.out", config)
@@ -1359,28 +1360,28 @@ def agents_schedule(install: bool = typer.Option(False, "--install", help="run t
 
     on = scheduler.installed()
     if S.lang == "zh":
-        console.print(f"{'' if on else ''} ·  {st['run_time']}  · "
-                      f" {st['next_day']} · ：{state_text(st['state'], 'zh')}")
+        console.print(f"{'已开启' if on else '未开启'} · 每个交易日纽约时间 {st['run_time']} 之后交易一次 · "
+                      f"下一个交易日 {st['next_day']} · 现在：{state_text(st['state'], 'zh')}")
     else:
         console.print(f"{'installed' if on else 'not installed'} · trades after {st['run_time']} New York, once per "
                       f"trading day · next trading day {st['next_day']} · now: {st['state']}")
     last = st["last_run"]
     if last:
         done = ", ".join(last.get("done", [])) or "-"
-        console.print(f" {last.get('date')}：{done}" if S.lang == "zh" else f"last run {last.get('date')}: {done}")
-    console.print(f"{'' if S.lang == 'zh' else 'log'}: {arena.log_file}")
+        console.print(f"上次运行 {last.get('date')}：{done}" if S.lang == "zh" else f"last run {last.get('date')}: {done}")
+    console.print(f"{'日志' if S.lang == 'zh' else 'log'}: {arena.log_file}")
 
 
 @agents_app.command("log")
 def agents_log(lines: int = typer.Option(40, "--lines", "-n")) -> None:
-    """What the daily job did recently."""
+    """What the daily job did recently. / 运行日志"""
     for ln in _arena().recent_log(lines):
         console.print(ln, markup=False, highlight=False)
 
 
 @paper_app.command("reset")
 def paper_reset(cash: float = typer.Option(100_000.0), account: str = typer.Option("default")) -> None:
-    """Reset the local paper account."""
+    """Reset the local paper account. / 重置本地模拟盘"""
     from .brokers.paper import PaperBroker
 
     b = PaperBroker(account_name=account, starting_cash=cash)
@@ -1422,7 +1423,7 @@ def news_history_build(
     source: str = typer.Option("sec", help="sec, benzinga, or both: sec,benzinga"),
     contact_email: Optional[str] = typer.Option(None, help="Contact email SEC asks for (default: data.contact_email)"),
 ) -> None:
-    """Download point-in-time news into the local archive."""
+    """Download point-in-time news into the local archive. / 下载历史新闻到本地新闻库"""
     from .config import env
     from .news.history_sources import BenzingaHistory, HistoryError, SecFilingHistory
     from .utils import DiskCache
@@ -1466,7 +1467,7 @@ def news_history_import(
                            help="Time zone for timestamps without one (New York by default: a wrong guess then "
                                 "only delays an item, never shows it early)"),
 ) -> None:
-    """Import news from a CSV into the local archive."""
+    """Import news from a CSV into the local archive. / 从 CSV 导入新闻"""
     from .news.history import read_csv
 
     try:
@@ -1487,19 +1488,19 @@ def news_history_collect(
     sources: str = typer.Option("all", help="all, or some of: " + "sec-press, sec-enforcement, sec-8k, fed, fda, "
                                                                   "bea, bls, cftc, gdelt"),
     contact_email: Optional[str] = typer.Option(None, help="Contact email SEC and BLS ask for (default: "
-                                                           "ai_trading_agent_CONTACT_EMAIL or data.contact_email)"),
+                                                           "RISKAWARE_CONTACT_EMAIL or data.contact_email)"),
     gdelt_batches: int = typer.Option(8, help="At most this many 15-minute GDELT batches per run"),
     gdelt_from: Optional[str] = typer.Option(None, help="Backfill GDELT from this UTC time (YYYY-MM-DD[THH:MM])"),
     gdelt_to: Optional[str] = typer.Option(None, help="...to this UTC time (default: the end of that day)"),
 ) -> None:
-    """Collect open news (US agencies and GDELT) point in time; safe to republish."""
+    """Collect open news (US agencies and GDELT) point in time; safe to republish. / 收集可公开转载的新闻"""
     from datetime import datetime as _dt
     from datetime import timezone as _tz
 
     from .news.open_feeds import FEEDS, Collector, Store, backfill_gdelt
 
     store = Store(out)
-    contact = contact_email or os.environ.get("ai_trading_agent_CONTACT_EMAIL") or cfg().data.contact_email
+    contact = contact_email or os.environ.get("RISKAWARE_CONTACT_EMAIL") or cfg().data.contact_email
     if gdelt_from:
         def when(v: str, end: bool = False) -> _dt:
             d = _dt.fromisoformat(v)
@@ -1537,7 +1538,7 @@ def news_history_pull(
     from_dir: str = typer.Option("open-news", "--from", help="The folder `collect` wrote (its --out)"),
     sources: Optional[str] = typer.Option(None, help="Only these sources, comma-separated"),
 ) -> None:
-    """Import news you collected into the local archive for backtests."""
+    """Import news you collected into the local archive for backtests. / 把收集的公开新闻导入本地新闻库"""
     from .news.open_feeds import Store, to_items
 
     d0 = date.fromisoformat(start)
@@ -1557,7 +1558,7 @@ def news_history_pull(
 
 @news_app.command("status")
 def news_history_status() -> None:
-    """What the local archive holds."""
+    """What the local archive holds. / 查看本地新闻库"""
     archive = _archive()
     stats = archive.stats()
     if not stats:
@@ -1587,7 +1588,7 @@ def news_history_show(
     symbol: str,
     day: str = typer.Option(..., "--date", help="YYYY-MM-DD: show what a backtest sees at that day's close"),
 ) -> None:
-    """Replay one day: the news a backtest sees for SYMBOL at the close."""
+    """Replay one day: the news a backtest sees for SYMBOL at the close. / 回放某一天回测能看到的新闻"""
     from .news.history import PointInTimeNews, decision_time
     from .news.relevance import company_names
     from .utils import DiskCache
@@ -1623,7 +1624,7 @@ def news_history_remove(
     feed: Optional[str] = typer.Option(None, help="Only items from this feed (sec, benzinga, import)"),
     yes: bool = typer.Option(False, "--yes", "-y"),
 ) -> None:
-    """Delete a symbol's items from the local archive."""
+    """Delete a symbol's items from the local archive. / 删除某只股票的本地新闻"""
     if not yes and not Confirm.ask(f"Remove {symbol.upper()} {feed or 'all feeds'} from the archive?"):
         raise typer.Exit(1)
     n = _archive().remove(symbol, feed)
@@ -1632,12 +1633,12 @@ def news_history_remove(
 
 @app.command()
 def screen(
-    universe: str = typer.Option("core", "--universe", "-u", help="Universe preset: core, megacap, tech, defensive, or a comma list of tickers"),
+    universe: str = typer.Option("core", "--universe", "-u", help="Universe preset: core, megacap, tech, defensive, or a comma list"),
     preset: str = typer.Option("momentum", "--preset", "-p", help="Factor preset: momentum, quality, reversal, liquidity, balanced"),
     top: int = typer.Option(20, "--top", "-n", help="How many rows to print"),
-    min_dollar_volume: float = typer.Option(5_000_000, "--min-dollar-vol", help="Minimum 30-day average dollar volume"),
-    min_price: float = typer.Option(3.0, "--min-price", help="Minimum share price"),
-    max_volatility: float = typer.Option(1.20, "--max-vol", help="Maximum annualised volatility"),
+    min_dollar_volume: float = typer.Option(5_000_000, "--min-dollar-vol"),
+    min_price: float = typer.Option(3.0, "--min-price"),
+    max_volatility: float = typer.Option(1.20, "--max-vol"),
     json_out: Optional[Path] = typer.Option(None, "--json", help="Write the full ranked list to this JSON file"),
 ) -> None:
     """Stock screener: rank a US universe on momentum, trend, stability, liquidity and reversal."""
@@ -1646,7 +1647,6 @@ def screen(
     if preset not in sc.PRESETS:
         console.print(f"[red]unknown preset:[/] {preset}. Choose from {', '.join(sorted(sc.PRESETS))}")
         raise typer.Exit(2)
-
     if "," in universe:
         symbols = [s.strip().upper() for s in universe.split(",") if s.strip()]
     else:
@@ -1655,20 +1655,13 @@ def screen(
         except ValueError as exc:
             console.print(f"[red]{exc}[/]")
             raise typer.Exit(2) from exc
-
     if not symbols:
         console.print("[red]empty universe[/]")
         raise typer.Exit(2)
 
     console.print(f"scanning [bold]{len(symbols)}[/] tickers, preset [bold]{preset}[/] ...")
-    rows = sc.screen(
-        symbols,
-        preset=preset,
-        min_dollar_volume=min_dollar_volume,
-        min_price=min_price,
-        max_volatility=max_volatility,
-        top=top,
-    )
+    rows = sc.screen(symbols, preset=preset, min_dollar_volume=min_dollar_volume,
+                     min_price=min_price, max_volatility=max_volatility, top=top)
     if not rows:
         console.print("[yellow]no ticker passed the filters[/]")
         raise typer.Exit(1)
@@ -1677,38 +1670,29 @@ def screen(
     for col in ("#", "Symbol", "Score", "Close", "1d", "3m", "6m", "Vol", "DollarVol"):
         table.add_column(col, justify="right" if col != "Symbol" else "left")
     for i, r in enumerate(rows, 1):
-        table.add_row(
-            str(i), r.symbol, f"{r.score:.2f}", f"{r.close:.2f}",
-            fmt_pct(r.change_1d), fmt_pct(r.momentum_3m), fmt_pct(r.momentum_6m),
-            fmt_pct(r.volatility), fmt_money(r.dollar_volume),
-        )
+        table.add_row(str(i), r.symbol, f"{r.score:.2f}", f"{r.close:.2f}",
+                      fmt_pct(r.change_1d), fmt_pct(r.momentum_3m), fmt_pct(r.momentum_6m),
+                      fmt_pct(r.volatility), fmt_money(r.dollar_volume))
     console.print(table)
 
     if json_out:
         import json as _json
-
-        payload = {
-            "preset": preset,
-            "universe": universe,
-            "generated_at": datetime.utcnow().isoformat(timespec="seconds") + "Z",
-            "screened": len(symbols),
-            "rows": [r.as_dict() for r in sc.screen(symbols, preset=preset,
-                                                    min_dollar_volume=min_dollar_volume,
-                                                    min_price=min_price,
-                                                    max_volatility=max_volatility)],
-        }
+        payload = {"preset": preset, "universe": universe, "screened": len(symbols),
+                   "rows": [r.as_dict() for r in sc.screen(symbols, preset=preset,
+                            min_dollar_volume=min_dollar_volume, min_price=min_price,
+                            max_volatility=max_volatility)]}
         json_out.parent.mkdir(parents=True, exist_ok=True)
         json_out.write_text(_json.dumps(payload, indent=2), encoding="utf-8")
         console.print(f"wrote {json_out}")
 
 
-@app.command()
-def scan(
+@app.command("scan-factors")
+def scan_factors(
     universe: str = typer.Option("core", "--universe", "-u"),
     preset: str = typer.Option("momentum", "--preset", "-p"),
     top: int = typer.Option(20, "--top", "-n"),
 ) -> None:
-    """Stock scanner: the same engine as `screen`, kept as its own verb."""
+    """Factor stock scanner: the same engine as `screen`, kept as its own verb."""
     screen(universe=universe, preset=preset, top=top, min_dollar_volume=5_000_000,
            min_price=3.0, max_volatility=1.20, json_out=None)
 
@@ -1722,10 +1706,10 @@ def pick(
     """Stock picker: print only the top N symbols, one per line."""
     from . import screener as sc
 
-    symbols = sc.universe_from_preset(universe) if "," not in universe else [s.strip().upper() for s in universe.split(",")]
+    symbols = (sc.universe_from_preset(universe) if "," not in universe
+               else [s.strip().upper() for s in universe.split(",")])
     for sym in sc.pick(symbols, n=n, preset=preset):
         console.print(sym)
-
 
 from .research.cli import app as research_app  # noqa: E402 - registered last, after the shared state above
 

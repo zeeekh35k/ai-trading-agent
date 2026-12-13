@@ -60,32 +60,32 @@ class Period:
 PERIODS: dict[str, Period] = {
     "2026": Period(
         name="2026", title="2026 to date: a rising market with a spring sell-off",
-        title_zh="2026 ：，",
+        title_zh="2026 年至今：上涨行情，春季有一波下跌",
         manifest="manifest.json", news="news_2026.jsonl.gz",
         start=date(2026, 1, 2), end=date(2026, 11, 11), split=date(2026, 7, 1),
         about="SPY +12.1% from 2 January to 11 November 2026, with a -8.9% drawdown in March.",
-        about_zh="2026  1  2  11  11  SPY  12.1%， -8.9%。",
+        about_zh="2026 年 1 月 2 日到 11 月 11 日 SPY 涨 12.1%，三月最大回撤 -8.9%。",
         news_feeds="licensed headlines (titles only; not distributed) and SEC 8-K filings"),
     "2022": Period(
         name="2022", title="2022: the rate-hike bear market",
-        title_zh="2022 ：",
+        title_zh="2022 年：加息熊市",
         manifest="manifest_2022.json", news="news_2022.jsonl.gz",
         start=date(2022, 1, 3), end=date(2022, 12, 30), split=date(2022, 7, 1),
         about="SPY -18.2% and the Nasdaq 100 -32.6% in 2022: eight Fed hikes from 0.25% to 4.5%, CPI above 9% in "
               "June, and large caps such as META, NVDA, TSLA and AMZN down 50% or more.",
-        about_zh="2022  SPY  18.2%， 100  32.6%：（0.25%  4.5%）， CPI  9%，"
-                 "META、NVDA、TSLA、AMZN 。",
+        about_zh="2022 年 SPY 跌 18.2%，纳斯达克 100 跌 32.6%：美联储加息八次（0.25% 到 4.5%），六月 CPI 超过 9%，"
+                 "META、NVDA、TSLA、AMZN 等大盘股跌了一半以上。",
         news_feeds="licensed headlines (titles only; not distributed)"),
     "2020": Period(
         name="2020", title="2020: the COVID crash and rebound",
-        title_zh="2020 ：",
+        title_zh="2020 年：疫情暴跌和反弹",
         manifest="manifest_2020.json", news="news_2020.jsonl.gz",
         start=date(2020, 1, 2), end=date(2020, 12, 31), split=date(2020, 7, 1),
         about="SPY fell 34% in 23 trading days from 19 February to 23 March 2020, the fastest bear market on record, "
               "with VIX closing at 82.7; it was back at a high by August and ended the year +18.3% (the Nasdaq 100 "
               "+48.4%).",
-        about_zh="2020  2  19  3  23 ，SPY  23  34%，，VIX  82.7；"
-                 "， 18.3%（ 100  48.4%）。",
+        about_zh="2020 年 2 月 19 日到 3 月 23 日，SPY 在 23 个交易日里跌了 34%，是有记录以来最快的熊市，VIX 收盘最高 82.7；"
+                 "八月收复新高，全年涨 18.3%（纳斯达克 100 涨 48.4%）。",
         news_feeds="licensed headlines (titles only; not distributed)"),
 }
 DEFAULT_PERIOD = "2026"

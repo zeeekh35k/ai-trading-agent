@@ -11,7 +11,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
-from ..config import ai_trading_agent_HOME
+from ..config import RISKAWARE_HOME
 from ..types import AccountSnapshot, OrderRequest, OrderResult, OrderType, Position, Quote, Side
 from .base import Broker, BrokerError, MissingDependency, map_status
 from .rest import num
@@ -22,7 +22,7 @@ class TigerBroker(Broker):
 
     def __init__(self, props_path: str | None = None, account: str | None = None, paper: bool = True, **options: Any):
         super().__init__(**options)
-        self.props_path = Path(props_path).expanduser() if props_path else ai_trading_agent_HOME / "tiger"
+        self.props_path = Path(props_path).expanduser() if props_path else RISKAWARE_HOME / "tiger"
         self.account_id = account
         self.paper = bool(paper)
         self.trade = None

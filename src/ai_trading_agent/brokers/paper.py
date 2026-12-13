@@ -16,7 +16,7 @@ from datetime import date, datetime, timezone
 from pathlib import Path
 from typing import Any
 
-from ..config import ai_trading_agent_HOME
+from ..config import RISKAWARE_HOME
 from ..types import AccountSnapshot, OrderRequest, OrderResult, OrderStatus, OrderType, Position, Quote, Side
 from .base import Broker, BrokerError
 
@@ -52,7 +52,7 @@ class PaperBroker(Broker):
                  quote_fn: Callable[[list[str]], dict[str, Quote]] | None = None, account_name: str = "default",
                  **options: Any):
         super().__init__(**options)
-        self.path = Path(account_file).expanduser() if account_file else ai_trading_agent_HOME / "paper" / f"{account_name}.json"
+        self.path = Path(account_file).expanduser() if account_file else RISKAWARE_HOME / "paper" / f"{account_name}.json"
         self.starting_cash = float(starting_cash)
         self.slippage = slippage_bps / 10_000
         self.commission = commission_per_share

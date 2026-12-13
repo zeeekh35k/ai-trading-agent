@@ -29,7 +29,7 @@ def guide() -> dict[str, Any]:
             "same numbers on any machine; each record carries the SHA-256 of the data. Each period was also built "
             "with that year's news (licensed headlines, titles only; 2026 also SEC 8-K filings): the headlines are "
             "licensed and are not distributed, the manifest keeps each file's SHA-256, and news only appears when "
-            "this machine has its own copy (in ~/.ai_trading_agent/data/news or ai_trading_agent_NEWS_DIR; check with "
+            "this machine has its own copy (in ~/.ai_trading_agent/data/news or RISKAWARE_NEWS_DIR; check with "
             "ai_trading_agent research data). Without it, runs with news on see no headlines and their notes say so. "
             "Pass period='2022' (or '2020') to run_experiment and trading_session_start; market_day picks the "
             "period from the day."),

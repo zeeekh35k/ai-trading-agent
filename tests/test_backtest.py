@@ -56,7 +56,7 @@ def test_metrics_and_report(results, tmp_path):
     table = monthly_returns(r.equity)
     assert "Year" in table.columns
     html = render_html([r, results["buy_and_hold"]], lang="zh")
-    assert "<html" in html and "" in html
+    assert "<html" in html and "回测" in html
     path = save_report([r], tmp_path)
     assert path.exists() and any(tmp_path.glob("trades-risk_aware-*.csv"))
 

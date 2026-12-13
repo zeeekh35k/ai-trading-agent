@@ -21,7 +21,7 @@ SHORT_2022 = {"period": "2022", "start": "2022-03-01", "end": "2022-04-29"}
 
 @pytest.fixture
 def folders(monkeypatch, tmp_path):
-    """Empty versions of the three folders: $ai_trading_agent_NEWS_DIR, ~/.ai_trading_agent/data/news and the package's."""
+    """Empty versions of the three folders: $RISKAWARE_NEWS_DIR, ~/.ai_trading_agent/data/news and the package's."""
     env, private, package = (tmp_path / n for n in ("env", "private", "package"))
     for d in (env, private, package):
         d.mkdir()
@@ -40,7 +40,7 @@ def test_the_lookup_order(folders, monkeypatch):
     assert files.find_news_file(name) == package / name and "package" in files.where(package / name)
     (private / name).write_bytes(b"private")
     assert files.find_news_file(name) == private / name
-    assert files.where(private / name) in ("~/.ai_trading_agent/data/news", "$ai_trading_agent_HOME/data/news")
+    assert files.where(private / name) in ("~/.ai_trading_agent/data/news", "$RISKAWARE_HOME/data/news")
     (env / name).write_bytes(b"env")
     assert files.find_news_file(name) == env / name and files.where(env / name) == files.NEWS_DIR_ENV
     assert get_period("2022").news_path == env / name and get_period("2022").has_news

@@ -8,8 +8,8 @@ files can check that they hold the same data.
 
 A headline file is looked for in these folders, in this order:
 
-1. ``$ai_trading_agent_NEWS_DIR``;
-2. ``~/.ai_trading_agent/data/news`` (``$ai_trading_agent_HOME/data/news``);
+1. ``$RISKAWARE_NEWS_DIR``;
+2. ``~/.ai_trading_agent/data/news`` (``$RISKAWARE_HOME/data/news``);
 3. the package's own ``ai_trading_agent/news/data`` (versions up to 0.7.2 shipped the files there; it is still read, so
    an older install keeps working).
 
@@ -24,22 +24,22 @@ from __future__ import annotations
 import os
 from pathlib import Path
 
-from ..config import ai_trading_agent_HOME
+from ..config import RISKAWARE_HOME
 
 #: Environment variable that names a folder holding the headline files (searched first).
-NEWS_DIR_ENV = "ai_trading_agent_NEWS_DIR"
+NEWS_DIR_ENV = "RISKAWARE_NEWS_DIR"
 #: The private folder for the headline files on your own disk.
-PRIVATE_NEWS_DIR = ai_trading_agent_HOME / "data" / "news"
+PRIVATE_NEWS_DIR = RISKAWARE_HOME / "data" / "news"
 #: The package's own folder: versions up to 0.7.2 shipped the headline files here.
 PACKAGE_NEWS_DIR = Path(__file__).resolve().with_name("data")
 #: The headline files of the research periods, oldest first.
 PERIOD_FILES = ("news_2020.jsonl.gz", "news_2022.jsonl.gz", "news_2026.jsonl.gz")
 
 NOT_DISTRIBUTED = ("the headlines are licensed and are not distributed with the package; put your copy of {file} "
-                   "in ~/.ai_trading_agent/data/news or in the folder named by ai_trading_agent_NEWS_DIR, or build your own "
+                   "in ~/.ai_trading_agent/data/news or in the folder named by RISKAWARE_NEWS_DIR, or build your own "
                    "(docs/news-history.md)")
-NOT_DISTRIBUTED_ZH = ("，； {file}  ~/.ai_trading_agent/data/news  "
-                      "ai_trading_agent_NEWS_DIR ，（docs/zh/news-history.md）")
+NOT_DISTRIBUTED_ZH = ("新闻标题有许可限制，不随包分发；把你自己的 {file} 放进 ~/.ai_trading_agent/data/news 或 "
+                      "RISKAWARE_NEWS_DIR 指定的文件夹，或者自己建一份（docs/zh/news-history.md）")
 
 
 def news_dirs() -> list[Path]:
@@ -75,7 +75,7 @@ def where(path: Path | None) -> str | None:
     if env and folder == Path(env).expanduser():
         return NEWS_DIR_ENV
     if folder == PRIVATE_NEWS_DIR:
-        return "$ai_trading_agent_HOME/data/news" if os.environ.get("ai_trading_agent_HOME") else "~/.ai_trading_agent/data/news"
+        return "$RISKAWARE_HOME/data/news" if os.environ.get("RISKAWARE_HOME") else "~/.ai_trading_agent/data/news"
     if folder.resolve() == PACKAGE_NEWS_DIR:
         return "ai_trading_agent/news/data (package folder)"
     return "other"

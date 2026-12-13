@@ -35,7 +35,7 @@ def test_trades_map_to_the_close_they_were_decided_at():
     counted = nv.trade_picks(TRADES, ["ACME"], count=lambda s, d: 3 if d == date(2026, 3, 6) else 0)
     assert [k.rsplit(" · ", 1)[1] for k in counted] == ["no news", "3 news"]
     zh = nv.trade_picks(TRADES, ["ACME"], "zh", count=lambda s, d: 2)
-    assert all(k.endswith("2 ") for k in zh)
+    assert all(k.endswith("2 条新闻") for k in zh)
     assert nv.orders_from(TRADES, "ACME", date(2026, 3, 6))["date"].tolist() == ["2026-03-09"]
     assert nv.orders_from(TRADES, "ACME", date(2026, 3, 9)).empty
     assert nv.orders_from(TRADES, "BOLT", date(2026, 3, 9))["side"].tolist() == ["BUY"]
@@ -57,4 +57,4 @@ def test_story_rows_are_newest_first_with_status_and_new_york_time(tmp_path):
     assert rows[0]["Status"].endswith("single source") and rows[1]["Status"].startswith("✅")
     assert "Reuters" in rows[1]["Sources"] and "Bloomberg" in rows[1]["Sources"]
     zh = nv.story_rows(rep, "zh")
-    assert "" in zh[0] and zh[1][""].startswith("✅")
+    assert "美东时间" in zh[0] and zh[1]["状态"].startswith("✅")

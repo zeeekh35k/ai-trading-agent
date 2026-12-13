@@ -24,9 +24,9 @@ def fresh(tmp_path, monkeypatch):
     monkeypatch.setattr(phone, "_mtime", None)
     monkeypatch.setattr(phone, "sync_keep_awake", lambda: False)
     monkeypatch.setattr(phone, "_maybe_sync_keep_awake", lambda: None)
-    monkeypatch.setenv("ai_trading_agent_DASHBOARD_HOST", "127.0.0.1")
+    monkeypatch.setenv("RISKAWARE_DASHBOARD_HOST", "127.0.0.1")
     monkeypatch.delenv("CODESPACES", raising=False)
-    monkeypatch.delenv("ai_trading_agent_CONTAINER", raising=False)
+    monkeypatch.delenv("RISKAWARE_CONTAINER", raising=False)
     phone._fails.clear()
     phone._all_fails.clear()
     yield
@@ -182,9 +182,9 @@ def test_container_gateway_reads_the_default_route(tmp_path):
 
 def test_default_host_and_network_opening(monkeypatch):
     assert phone.default_host() == "127.0.0.1" and not phone.opened_to_network()
-    monkeypatch.setenv("ai_trading_agent_DASHBOARD_HOST", "0.0.0.0")
+    monkeypatch.setenv("RISKAWARE_DASHBOARD_HOST", "0.0.0.0")
     assert phone.opened_to_network()
-    monkeypatch.setenv("ai_trading_agent_DASHBOARD_HOST", "127.0.0.1")
+    monkeypatch.setenv("RISKAWARE_DASHBOARD_HOST", "127.0.0.1")
     monkeypatch.setenv("CODESPACES", "true")
     assert phone.opened_to_network()
 
@@ -210,7 +210,7 @@ def test_this_computer_passes_and_is_marked_local():
 
 
 def test_a_forged_local_mark_is_dropped(monkeypatch):
-    monkeypatch.setenv("ai_trading_agent_DASHBOARD_HOST", "0.0.0.0")
+    monkeypatch.setenv("RISKAWARE_DASHBOARD_HOST", "0.0.0.0")
     status, _, body = call(headers={phone.LOCAL_MARK: "1"})
     assert status == 200 and json.loads(body)["local"] == "0"
 
@@ -225,7 +225,7 @@ def test_off_refuses_tunnels_when_listening_on_loopback():
 
 
 def test_off_keeps_the_old_behaviour_where_the_network_was_opened_on_purpose(monkeypatch):
-    monkeypatch.setenv("ai_trading_agent_DASHBOARD_HOST", "0.0.0.0")
+    monkeypatch.setenv("RISKAWARE_DASHBOARD_HOST", "0.0.0.0")
     assert call()[0] == 200 and ws() == "websocket.accept"
     status, headers, _ = call("/login", page=True)
     assert status == 303 and headers["location"] == "/"

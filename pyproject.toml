@@ -114,8 +114,17 @@ exclude = ["news_*.jsonl.gz"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+addopts = "-q -m 'not network'"
+markers = [
+  "network: needs internet access (run with: pytest -m network)",
+]
 filterwarnings = ["ignore::DeprecationWarning"]
 
 [tool.ruff]
-line-length = 100
+line-length = 110
 target-version = "py310"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+ignore = ["E501", "B008", "UP007", "UP045"]

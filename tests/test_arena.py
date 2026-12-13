@@ -246,7 +246,7 @@ def test_cli_agents(tmp_path, monkeypatch, offline_cfg):
     res = runner.invoke(app, ["agents", "init"])
     assert res.exit_code == 0 and "steady" in res.output
     res = runner.invoke(app, ["--lang", "zh", "agents"])
-    assert res.exit_code == 0 and "dips" in res.output and "" in res.output
+    assert res.exit_code == 0 and "dips" in res.output and "模拟盘智能体" in res.output
     res = runner.invoke(app, ["agents", "pause", "dips"])
     assert res.exit_code == 0
     res = runner.invoke(app, ["agents", "remove", "dips", "--yes"])
@@ -294,8 +294,8 @@ def test_stale_lock_from_a_crash_is_ignored(arena):
 def test_state_text_in_chinese():
     from ai_trading_agent.arena import state_text
 
-    assert state_text("waiting until 15:40 New York", "zh") == " 15:40"
-    assert state_text("Sat 2026-11-14 is not a trading day", "zh") == ""
+    assert state_text("waiting until 15:40 New York", "zh") == "等到纽约时间 15:40"
+    assert state_text("Sat 2026-11-14 is not a trading day", "zh") == "今天不是交易日"
     assert state_text("due", "en") == "due"
 
 

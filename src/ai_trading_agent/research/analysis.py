@@ -59,7 +59,7 @@ FILES = ("analysis.json", "analysis.md", "analysis.png")
 NEWS_RE = re.compile(
     r"\bnews\b|headline|red flag|\b8-?k\b|\bsec\b|filing|earnings|guidance|upgrade|downgrade|analyst|price target|"
     r"announce|press release|lawsuit|investigation|\bfda\b|merger|acquisition|acquire|buyback|\bceo\b|"
-    r"\breport(?:s|ed)?\b|\bstor(?:y|ies)\b|rumou?r|||||||",
+    r"\breport(?:s|ed)?\b|\bstor(?:y|ies)\b|rumou?r|新闻|消息|公告|财报|利好|利空|评级",
     re.IGNORECASE)
 NO_REASON = {"", "nan", "none", "buy", "sell", "policy buy", "policy sell", "policy target"}
 
@@ -1503,15 +1503,15 @@ def print_analysis(res: dict[str, Any], console: Any, L: Any) -> None:
     from rich.table import Table
 
     d, ic, f = res["decisions"], res["ic"], res["factors"]
-    console.print(f"[bold]{escape(res['strategy'])}[/]  {res['start']} – {res['end']}  {L('return', '')} "
+    console.print(f"[bold]{escape(res['strategy'])}[/]  {res['start']} – {res['end']}  {L('return', '收益')} "
                   f"{pct(res['total_return'])}  SPY {pct(res['spy_return'])}")
     t = Table(title=L("Excess return over SPY after each decision: mean, hit rate, t",
-                      " SPY ：、、t "))
+                      "每个决策之后相对 SPY 的超额收益：均值、命中率、t 值"))
     t.add_column("")
-    sides = [("buys", "Buys", ""), ("sells", "Sells, avoided", "（）")]
+    sides = [("buys", "Buys", "买入"), ("sells", "Sells, avoided", "卖出（躲开的）")]
     if d["shorts"]["1d"]["n"]:
-        sides.append(("shorts", "Shorts, avoided", "（）"))
-    sides.append(("all", "All", ""))
+        sides.append(("shorts", "Shorts, avoided", "卖空（躲开的）"))
+    sides.append(("all", "All", "全部"))
     for side, en, zh in sides:
         t.add_column(f"{L(en, zh)} ({d[side]['1d']['n']})", justify="right")
     for h in HORIZONS:
@@ -1519,30 +1519,30 @@ def print_analysis(res: dict[str, Any], console: Any, L: Any) -> None:
         for side, _, _ in sides:
             m = d[side][f"{h}d"]
             cells.append(f"{pct(m['mean'], 2)} {pct(m['hit_rate'], 0, False)} t{num(m['t'], 1)}" if m["n"] else "")
-        t.add_row(L(f"{h} day{'s' if h > 1 else ''}", f"{h} "), *cells)
+        t.add_row(L(f"{h} day{'s' if h > 1 else ''}", f"{h} 日"), *cells)
     console.print(t)
-    for key, en, zh in (("decision", "Decision IC", " IC"), ("holdings", "Holdings IC", " IC")):
+    for key, en, zh in (("decision", "Decision IC", "决策 IC"), ("holdings", "Holdings IC", "持仓 IC")):
         m = ic.get(key) or {}
         if m.get("days"):
             console.print(f"{L(en, zh)}: {num(m['mean'], 3)}  IC IR {num(m['ir'])}  t {num(m['t'], 1)}  "
-                          f"({m['days']} {L('days', '')})")
+                          f"({m['days']} {L('days', '天')})")
     if "exposures" in f:
         t = Table(title=L(f"Factor attribution (Newey-West t, {f['days']} days, R² {pct(f['r2'], 0, False)})",
-                          f"（Newey-West t ，{f['days']} ，R² {pct(f['r2'], 0, False)}）"))
-        for col, zh in (("Factor", ""), ("Exposure", ""), ("t", "t"), ("Contribution a year", "")):
+                          f"因子归因（Newey-West t 值，{f['days']} 天，R² {pct(f['r2'], 0, False)}）"))
+        for col, zh in (("Factor", "因子"), ("Exposure", "暴露"), ("t", "t"), ("Contribution a year", "年化贡献")):
             t.add_column(L(col, zh), justify="left" if col == "Factor" else "right")
         for k in FACTORS:
             t.add_row(FACTOR_LABELS[k], num(f["exposures"][k]["beta"]), num(f["exposures"][k]["t"], 1),
                       pct(f["contributions_annual"][k]))
         t.add_row("Alpha", "", num(f["alpha_t"], 1), pct(f["alpha_annual"]))
         console.print(t)
-    console.print(f"[bold]{L('Findings', '')}[/]")
+    console.print(f"[bold]{L('Findings', '结论')}[/]")
     for x in res["findings"]:
         console.print(f"- {escape(x)}", soft_wrap=True)
     for n in res.get("notes") or []:
         console.print(f"[yellow]{escape(n)}[/]")
     if res.get("files"):
-        console.print(f"{L('Written', '')}: {res['folder']}/{{{', '.join(res['files'])}}}", soft_wrap=True)
+        console.print(f"{L('Written', '已写入')}: {res['folder']}/{{{', '.join(res['files'])}}}", soft_wrap=True)
 
 
 __all__ = ["analyze_many", "analyze_run", "compact", "factor_returns", "jsonable", "load_record", "mean_test",
