@@ -1,0 +1,46 @@
+# Every key is optional: delete what you do not need and the defaults apply.
+
+
+profile_overrides:
+
+broker:
+  name: {broker}                # paper | alpaca | public | tradier | ibkr | schwab | tastytrade | futu | tiger | longbridge
+  options: {broker_options}
+
+execution:
+  order_type: LIMIT             # LIMIT | MARKET
+  limit_offset: 0.003           # buy limit = ask x 1.003, sell limit = bid x 0.997
+  max_orders_per_run: 12
+  allow_fractional: false
+
+universe:
+  preset: {preset}              # megacap | tech | defensive | etf | sectors | none  (can combine: megacap+etf)
+  exclude: []
+
+data:
+  price_source: yfinance        # yfinance | csv
+  csv_dir: null                 # folder of SYMBOL.csv files when price_source is csv
+
+macro:
+  use_cnn_fear_greed: true
+  events:
+
+news:
+  enabled: true
+  feeds: [google, nasdaq, seekingalpha, yahoo, sec]
+
+llm:
+  provider: {llm_provider}      # anthropic (official SDK) | openai (any OpenAI-compatible endpoint: OpenAI, DeepSeek, Ollama...)
+  model: {llm_model}
+  base_url: null                # e.g. http://localhost:11434/v1 for Ollama, https://api.deepseek.com/v1 for DeepSeek
+  api_key_env: OPENAI_API_KEY   # env var holding the key for the openai provider
+
+strategy:
+  name: risk_aware              # built-in, or path/to/my_strategy.py:MyStrategy
+  params: {{}}
+
+backtest:
+  start: "2018-01-01"
+  initial_cash: 100000
+  slippage_bps: 5
+  commission_per_share: 0.0

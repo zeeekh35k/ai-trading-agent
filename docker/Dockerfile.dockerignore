@@ -1,0 +1,10 @@
+.venv
+.git
+.env
+backtests
+__pycache__
+.pytest_cache
+.ruff_cache
+site
+# the research headline files are licensed: never in an image
+**/news_*.jsonl.gz

@@ -1,0 +1,121 @@
+[build-system]
+requires = ["hatchling>=1.24", "hatch-fancy-pypi-readme>=24.1"]
+build-backend = "hatchling.build"
+
+[project]
+name = "ai-trading-agent"
+version = "0.1.0"
+description = "AI trading agent for US stocks: a stock scanner, stock picker and prediction engine in one CLI. Factor screening across 2,500+ tickers, risk-aware position sizing, point-in-time news backtests, and an MCP server for Claude Code, Cursor and Codex."
+dynamic = ["readme"]
+requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "AI Trading Agent contributors" }]
+keywords = [
+  "ai-trading-agent", "ai-stock-prediction", "ai-stock-scanner", "ai-stock-picker",
+  "stock-scanner", "stock-picker", "stock-screener", "us-stocks", "factor-model",
+  "trading", "trading-bot", "trading-agents", "ai-trading", "llm-trading", "algorithmic-trading",
+  "stock-trading", "backtesting", "risk-management", "portfolio-management",
+  "paper-trading", "quant", "mcp", "mcp-server", "claude-code", "cursor", "codex",
+  "llm-agents", "swing-trading", "yfinance", "finviz",
+]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Developers",
+  "Intended Audience :: Financial and Insurance Industry",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Office/Business :: Financial :: Investment",
+]
+dependencies = [
+  "pandas>=2.2",
+  "numpy>=1.26",
+  "yfinance>=0.2.54",
+  "requests>=2.31",
+  "feedparser>=6.0",
+  "beautifulsoup4>=4.12",
+  "pyyaml>=6.0",
+  "pydantic>=2.6",
+  "typer>=0.12",
+  "rich>=13.7",
+  "python-dotenv>=1.0",
+  "matplotlib>=3.8",
+  "mcp>=1.2",
+]
+
+[project.optional-dependencies]
+ibkr = ["ib_async>=1.0"]
+schwab = ["schwab-py>=1.4"]
+tastytrade = ["tastytrade>=10.0"]
+futu = ["futu-api>=9.0"]
+tiger = ["tigeropen>=3.0"]
+longbridge = ["longport>=2.0"]
+dashboard = ["streamlit>=1.59", "plotly>=5.20", "segno>=1.5"]
+llm = ["anthropic>=2.0"]
+mcp = []
+brokers = [
+  "ib_async>=1.0", "schwab-py>=1.4", "tastytrade>=10.0", "futu-api>=9.0", "tigeropen>=3.0",
+  "longport>=2.0",
+]
+all = [
+  "ib_async>=1.0", "schwab-py>=1.4", "tastytrade>=10.0", "futu-api>=9.0", "tigeropen>=3.0",
+  "longport>=2.0", "streamlit>=1.59", "plotly>=5.20", "segno>=1.5", "anthropic>=2.0", "mcp>=1.2",
+]
+dev = ["pytest>=8.0", "ruff>=0.5", "hatchling>=1.24", "hatch-fancy-pypi-readme>=24.1"]
+
+[project.scripts]
+ait = "ai_trading_agent.cli:main"
+ai_trading_agent = "ai_trading_agent.cli:main"
+ai-trading-agent = "ai_trading_agent.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/zeeekh35k/ai-trading-agent"
+Repository = "https://github.com/zeeekh35k/ai-trading-agent"
+Documentation = "https://github.com/zeeekh35k/ai-trading-agent/tree/main/docs"
+Issues = "https://github.com/zeeekh35k/ai-trading-agent/issues"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/ai_trading_agent"]
+exclude = ["news_*.jsonl.gz"]
+
+[tool.hatch.metadata.hooks.fancy-pypi-readme]
+content-type = "text/markdown"
+
+[[tool.hatch.metadata.hooks.fancy-pypi-readme.fragments]]
+path = "README.md"
+
+[[tool.hatch.metadata.hooks.fancy-pypi-readme.substitutions]]
+pattern = '(<img src=")(?!https?:)'
+replacement = '\1https://raw.githubusercontent.com/zeeekh35k/ai-trading-agent/main/'
+
+[[tool.hatch.metadata.hooks.fancy-pypi-readme.substitutions]]
+pattern = '(<a href=")#'
+replacement = '\1https://github.com/zeeekh35k/ai-trading-agent#'
+
+[[tool.hatch.metadata.hooks.fancy-pypi-readme.substitutions]]
+pattern = '(<a href=")(?!https?:|mailto:)'
+replacement = '\1https://github.com/zeeekh35k/ai-trading-agent/blob/main/'
+
+[[tool.hatch.metadata.hooks.fancy-pypi-readme.substitutions]]
+pattern = '\]\(#'
+replacement = '](https://github.com/zeeekh35k/ai-trading-agent#'
+
+[[tool.hatch.metadata.hooks.fancy-pypi-readme.substitutions]]
+pattern = '\]\((?!https?:|mailto:)'
+replacement = '](https://github.com/zeeekh35k/ai-trading-agent/blob/main/'
+
+[tool.hatch.build.targets.sdist]
+include = ["src/ai_trading_agent", "tests", "docs", "config", "README.md", "NOTICE", "LICENSE"]
+exclude = ["news_*.jsonl.gz"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+filterwarnings = ["ignore::DeprecationWarning"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"

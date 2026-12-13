@@ -1,0 +1,30 @@
+# From the repository root:
+#   docker compose -f docker/docker-compose.yml up -d   -> paper-trading scheduler + dashboard on http://localhost:8501
+# ai_trading_agent.yaml (from `ai_trading_agent init`) and an optional .env sit in the repository root.
+services:
+  scheduler:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    command: ["--config", "/config/ai_trading_agent.yaml", "schedule"]
+    env_file:
+      - path: ../.env
+        required: false
+    volumes:
+      - ../ai_trading_agent.yaml:/config/ai_trading_agent.yaml:ro
+      - ai_trading_agent-data:/data
+    restart: unless-stopped
+  dashboard:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    command: ["--config", "/config/ai_trading_agent.yaml", "dashboard", "--host", "0.0.0.0"]
+    env_file:
+      - path: ../.env
+        required: false
+    volumes:
+      - ../ai_trading_agent.yaml:/config/ai_trading_agent.yaml:ro
+      - ai_trading_agent-data:/data
+    ports: ["8501:8501"]
+volumes:
+  ai_trading_agent-data:

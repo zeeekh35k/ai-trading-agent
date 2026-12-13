@@ -1,0 +1,38 @@
+AI Trading Agent
+================
+
+This project is a derivative work. It is not the original project and is not
+affiliated with, endorsed by, or maintained by the original authors.
+
+Original work
+-------------
+  Name     risk-aware-trading-agents
+  URL      https://github.com/jackson-cmd/risk-aware-trading-agents
+  License  MIT
+  Copyright (c) 2026 Risk-Aware Trading Agents contributors
+
+The full MIT text of the original work is retained in LICENSE.
+
+Modifications made in this derivative (2026-12)
+----------------------------------------------
+  1. Renamed the Python package `riskaware` to `ai_trading_agent` and the
+     distribution to `ai-trading-agent`.
+  2. Removed the original project website (`site/`), the public leaderboard
+     (`leaderboard/`), CHANGELOG, CITATION.cff, the MCP registry manifests
+     (glama.json, server.json), the devcontainer, the Makefile and examples.
+  3. Removed all Chinese documentation and all Chinese strings from the code
+     and help output; this distribution is English-only.
+  4. Added a new screening capability that did not exist upstream:
+     `ai_trading_agent/screener.py`, a factor-based US equity screener used by
+     the new `screen`, `scan` and `pick` CLI commands.
+  5. Rewrote the README, the project metadata, the keywords and the URLs.
+  6. Added this NOTICE file.
+
+What was not changed
+--------------------
+  The trading engine, the risk model, the backtest harness, the broker
+  adapters, the news pipeline and the MCP server are the original work, used
+  under the MIT license.
+
+Upstream contributors hold copyright over the code they wrote. Redistribution
+of this derivative must keep both LICENSE and this NOTICE.

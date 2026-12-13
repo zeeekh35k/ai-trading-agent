@@ -1,0 +1,15 @@
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      description: Output of `ai_trading_agent version` and `python --version`
+  - type: dropdown
+    id: broker
+    attributes:
+      options: [paper, alpaca, public, tradier, ibkr, schwab, tastytrade, futu, tiger, longbridge, none]
