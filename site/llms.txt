@@ -1,0 +1,34 @@
+# AI Trading Agent
+
+> AI trading agent for US stocks: a stock scanner, stock picker and factor screener in one CLI,
+> with an MCP server for Claude Code, Cursor and Codex. MIT licensed.
+
+## What it is
+A Python CLI and library that ranks US equities on momentum, trend, stability, liquidity and
+reversal, sizes positions against a risk budget, and backtests on point-in-time data with a
+look-ahead check that fails the run when a feature reads a future row.
+
+## Install
+pip install ai-trading-agent
+
+## Commands
+- ait screen  : factor screener over a US universe
+- ait scan    : same engine, scanner verb
+- ait pick    : top N symbols, one per line
+- ait regime  : VIX, term structure, fear and greed, breadth, FOMC/CPI windows
+- ait agents  : paper-trading agents on a schedule
+- ait research: point-in-time experiments, look-ahead check
+- ait mcp     : MCP server over stdio
+
+## Pages
+- https://zeeekh35k.github.io/ai-trading-agent/ai-trading-agent.html
+- https://zeeekh35k.github.io/ai-trading-agent/ai-stock-scanner.html
+- https://zeeekh35k.github.io/ai-trading-agent/ai-stock-picker.html
+- https://zeeekh35k.github.io/ai-trading-agent/ai-stock-prediction.html
+- https://zeeekh35k.github.io/ai-trading-agent/factor-screener.html
+
+## Source
+https://github.com/zeeekh35k/ai-trading-agent
+
+## License
+MIT. Derivative work, see NOTICE.

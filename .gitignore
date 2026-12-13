@@ -11,4 +11,3 @@ news_*.jsonl.gz
 *.log
 .pytest_cache/
 .ruff_cache/
-site/

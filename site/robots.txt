@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://zeeekh35k.github.io/ai-trading-agent/sitemap.xml

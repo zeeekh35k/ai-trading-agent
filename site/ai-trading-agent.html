@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI Trading Agent - open source, MIT, runs on your own machine</title>
+<meta name="description" content="What an AI trading agent actually needs to be safe: a risk layer in front of every order, a broker adapter behind it, and a backtest that cannot see the future.">
+<link rel="canonical" href="https://zeeekh35k.github.io/ai-trading-agent/ai-trading-agent.html">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta property="og:title" content="AI Trading Agent - open source, MIT, runs on your own machine">
+<meta property="og:description" content="What an AI trading agent actually needs to be safe: a risk layer in front of every order, a broker adapter behind it, and a backtest that cannot see the future.">
+<meta property="og:type" content="website">
+<style>
+:root{--bg:#080c14;--pnl:#0f1725;--ln:#1b2b42;--tx:#e6edf7;--mut:#8ba0bd;--ac:#38bdf8;--ac2:#a78bfa}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.65 -apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif}
+a{color:var(--ac);text-decoration:none} a:hover{text-decoration:underline}
+header{position:sticky;top:0;background:rgba(8,12,20,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--ln);z-index:9}
+.wrap{max-width:960px;margin:0 auto;padding:0 20px}
+.bar{display:flex;align-items:center;justify-content:space-between;height:60px;gap:16px}
+.brand{font-weight:700;letter-spacing:-.02em}
+nav a{margin-left:18px;font-size:14px;color:var(--mut)}
+nav a:hover{color:var(--tx)}
+@media(max-width:720px){nav{display:none}}
+main{padding:54px 0 80px}
+h1{font-size:38px;line-height:1.2;letter-spacing:-.02em;margin:0 0 14px}
+h2{font-size:24px;margin:44px 0 12px;letter-spacing:-.01em}
+h3{font-size:17px;margin:26px 0 8px}
+.lede{font-size:19px;color:var(--mut);margin:0 0 26px}
+pre{background:var(--pnl);border:1px solid var(--ln);border-radius:10px;padding:16px;overflow:auto;font-size:14px}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+.tag{display:inline-block;background:#12203a;border:1px solid var(--ln);color:var(--ac);
+border-radius:999px;padding:3px 11px;font-size:13px;margin:0 6px 8px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin:24px 0}
+.card{background:var(--pnl);border:1px solid var(--ln);border-radius:12px;padding:18px}
+.card h3{margin-top:0}
+.mut{color:var(--mut)}
+table{width:100%;border-collapse:collapse;margin:18px 0;font-size:15px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--ln)}
+th{color:var(--mut);font-weight:600}
+footer{border-top:1px solid var(--ln);padding:30px 0;color:var(--mut);font-size:14px}
+.btn{display:inline-block;background:linear-gradient(135deg,var(--ac),var(--ac2));color:#04101d;
+font-weight:700;padding:11px 20px;border-radius:9px;margin:6px 8px 6px 0}
+.btn:hover{text-decoration:none;opacity:.92}
+.btn2{display:inline-block;border:1px solid var(--ln);color:var(--tx);padding:11px 20px;border-radius:9px}
+</style>
+</head>
+<body>
+<header><div class="wrap bar">
+  <span class="brand">AI Trading Agent</span>
+  <nav><a href="index.html">Home</a><a href="ai-trading-agent.html">AI Trading Agent</a><a href="ai-stock-scanner.html">Stock Scanner</a><a href="ai-stock-picker.html">Stock Picker</a><a href="ai-stock-prediction.html">Prediction</a><a href="factor-screener.html">Factor Screener</a><a href="https://github.com/zeeekh35k/ai-trading-agent">GitHub</a></nav>
+</div></header>
+<main><div class="wrap">
+<h1>What an AI trading agent should do before it places an order</h1>
+<p class="lede">An AI trading agent is not a model that guesses. It is a pipeline: rank the
+universe, size the position, check the calendar, check the news, then hand a guarded order to a
+broker adapter.</p>
+
+<h2>The pipeline</h2>
+<table>
+<tr><th>Step</th><th>What runs</th><th>Why it exists</th></tr>
+<tr><td>1. Scan</td><td>Factor screener on the US universe</td><td>Narrow 2,500 tickers to the ones worth a risk budget</td></tr>
+<tr><td>2. Regime</td><td>VIX, term structure, fear and greed, breadth</td><td>Size down when the tape is broken, not after</td></tr>
+<tr><td>3. Calendar</td><td>FOMC, CPI, earnings windows</td><td>Do not open a position into an event you cannot model</td></tr>
+<tr><td>4. Size</td><td>Volatility budget, cash floor, sector caps</td><td>The order must be survivable before it is profitable</td></tr>
+<tr><td>5. Guard</td><td>Hard limits that can veto any order</td><td>A guard that cannot say no is decoration</td></tr>
+<tr><td>6. Execute</td><td>Paper by default, broker adapters opt in</td><td>You choose when it becomes real</td></tr>
+</table>
+
+<h2>Run it</h2>
+<pre><code>pip install ai-trading-agent
+ait init                # write a config
+ait regime              # is today tradeable
+ait screen -p momentum  # what is worth a risk budget
+ait agents              # paper-trade every trading day</code></pre>
+
+<h2>Use it from your AI assistant</h2>
+<pre><code>{"mcpServers":{"ai-trading-agent":{"command":"ait","args":["mcp"]}}}</code></pre>
+<p>Works with Claude Code, Cursor, Codex, Gemini CLI and any stdio MCP client.</p>
+
+<h2>What it refuses to do</h2>
+<p>It will not size a position it cannot guard, and it will not trade through an FOMC window
+unless you explicitly disable the blackout. Refusing is the feature.</p>
+
+<p><a class="btn" href="https://github.com/zeeekh35k/ai-trading-agent">Read the source</a></p>
+
+</div></main>
+<footer><div class="wrap">
+  <p>AI Trading Agent — open source, MIT. Not investment advice. Trading involves risk of loss.</p>
+  <p>Derived from an MIT-licensed project; see <a href="https://github.com/zeeekh35k/ai-trading-agent/blob/main/NOTICE">NOTICE</a>.
+  <a href="https://github.com/zeeekh35k/ai-trading-agent">GitHub</a></p>
+</div></footer>
+</body>
+</html>

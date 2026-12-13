@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI Stock Prediction without look-ahead bias</title>
+<meta name="description" content="An AI stock prediction toolkit with a point-in-time dataset and a look-ahead check that fails the run when a feature reads a future row.">
+<link rel="canonical" href="https://zeeekh35k.github.io/ai-trading-agent/ai-stock-prediction.html">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta property="og:title" content="AI Stock Prediction without look-ahead bias">
+<meta property="og:description" content="An AI stock prediction toolkit with a point-in-time dataset and a look-ahead check that fails the run when a feature reads a future row.">
+<meta property="og:type" content="website">
+<style>
+:root{--bg:#080c14;--pnl:#0f1725;--ln:#1b2b42;--tx:#e6edf7;--mut:#8ba0bd;--ac:#38bdf8;--ac2:#a78bfa}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.65 -apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif}
+a{color:var(--ac);text-decoration:none} a:hover{text-decoration:underline}
+header{position:sticky;top:0;background:rgba(8,12,20,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--ln);z-index:9}
+.wrap{max-width:960px;margin:0 auto;padding:0 20px}
+.bar{display:flex;align-items:center;justify-content:space-between;height:60px;gap:16px}
+.brand{font-weight:700;letter-spacing:-.02em}
+nav a{margin-left:18px;font-size:14px;color:var(--mut)}
+nav a:hover{color:var(--tx)}
+@media(max-width:720px){nav{display:none}}
+main{padding:54px 0 80px}
+h1{font-size:38px;line-height:1.2;letter-spacing:-.02em;margin:0 0 14px}
+h2{font-size:24px;margin:44px 0 12px;letter-spacing:-.01em}
+h3{font-size:17px;margin:26px 0 8px}
+.lede{font-size:19px;color:var(--mut);margin:0 0 26px}
+pre{background:var(--pnl);border:1px solid var(--ln);border-radius:10px;padding:16px;overflow:auto;font-size:14px}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+.tag{display:inline-block;background:#12203a;border:1px solid var(--ln);color:var(--ac);
+border-radius:999px;padding:3px 11px;font-size:13px;margin:0 6px 8px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin:24px 0}
+.card{background:var(--pnl);border:1px solid var(--ln);border-radius:12px;padding:18px}
+.card h3{margin-top:0}
+.mut{color:var(--mut)}
+table{width:100%;border-collapse:collapse;margin:18px 0;font-size:15px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--ln)}
+th{color:var(--mut);font-weight:600}
+footer{border-top:1px solid var(--ln);padding:30px 0;color:var(--mut);font-size:14px}
+.btn{display:inline-block;background:linear-gradient(135deg,var(--ac),var(--ac2));color:#04101d;
+font-weight:700;padding:11px 20px;border-radius:9px;margin:6px 8px 6px 0}
+.btn:hover{text-decoration:none;opacity:.92}
+.btn2{display:inline-block;border:1px solid var(--ln);color:var(--tx);padding:11px 20px;border-radius:9px}
+</style>
+</head>
+<body>
+<header><div class="wrap bar">
+  <span class="brand">AI Trading Agent</span>
+  <nav><a href="index.html">Home</a><a href="ai-trading-agent.html">AI Trading Agent</a><a href="ai-stock-scanner.html">Stock Scanner</a><a href="ai-stock-picker.html">Stock Picker</a><a href="ai-stock-prediction.html">Prediction</a><a href="factor-screener.html">Factor Screener</a><a href="https://github.com/zeeekh35k/ai-trading-agent">GitHub</a></nav>
+</div></header>
+<main><div class="wrap">
+<h1>AI stock prediction that cannot cheat</h1>
+<p class="lede">Almost every AI stock prediction repository leaks the future into its features.
+This one ships the frozen data and the test that proves it does not.</p>
+
+<h2>The leak everyone has</h2>
+<p>A headline published after the close gets joined to that same close. The model then learns from
+information the market did not have. The backtest looks excellent and the live account does not.</p>
+
+<h2>The check</h2>
+<pre><code>ait research lookahead-check</code></pre>
+<p>Every feature is resolved against the timestamp it would have had in production. If a feature
+reads a row stamped later than the decision time, the run fails instead of reporting a number.</p>
+
+<h2>The dataset</h2>
+<p>Three frozen markets ship with the package: the 2020 crash, the 2022 bear and 2026. News is
+replayed at the minute it was published, and orders fill at the next open.</p>
+
+<pre><code>ait research bench --strategy risk_aware
+ait research compare</code></pre>
+
+<h2>What this does not promise</h2>
+<p>No repo can promise returns. What this one promises is that the reported number was produced
+without future information. That is the only claim worth checking.</p>
+
+<p><a class="btn" href="https://github.com/zeeekh35k/ai-trading-agent">Run the check yourself</a></p>
+
+</div></main>
+<footer><div class="wrap">
+  <p>AI Trading Agent — open source, MIT. Not investment advice. Trading involves risk of loss.</p>
+  <p>Derived from an MIT-licensed project; see <a href="https://github.com/zeeekh35k/ai-trading-agent/blob/main/NOTICE">NOTICE</a>.
+  <a href="https://github.com/zeeekh35k/ai-trading-agent">GitHub</a></p>
+</div></footer>
+</body>
+</html>

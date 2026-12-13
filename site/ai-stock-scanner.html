@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI Stock Scanner - rank a US universe on five factors</title>
+<meta name="description" content="An AI stock scanner that ranks 2,500+ US tickers on momentum, trend, stability, liquidity and reversal, with explicit filters and reproducible output.">
+<link rel="canonical" href="https://zeeekh35k.github.io/ai-trading-agent/ai-stock-scanner.html">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta property="og:title" content="AI Stock Scanner - rank a US universe on five factors">
+<meta property="og:description" content="An AI stock scanner that ranks 2,500+ US tickers on momentum, trend, stability, liquidity and reversal, with explicit filters and reproducible output.">
+<meta property="og:type" content="website">
+<style>
+:root{--bg:#080c14;--pnl:#0f1725;--ln:#1b2b42;--tx:#e6edf7;--mut:#8ba0bd;--ac:#38bdf8;--ac2:#a78bfa}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.65 -apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif}
+a{color:var(--ac);text-decoration:none} a:hover{text-decoration:underline}
+header{position:sticky;top:0;background:rgba(8,12,20,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--ln);z-index:9}
+.wrap{max-width:960px;margin:0 auto;padding:0 20px}
+.bar{display:flex;align-items:center;justify-content:space-between;height:60px;gap:16px}
+.brand{font-weight:700;letter-spacing:-.02em}
+nav a{margin-left:18px;font-size:14px;color:var(--mut)}
+nav a:hover{color:var(--tx)}
+@media(max-width:720px){nav{display:none}}
+main{padding:54px 0 80px}
+h1{font-size:38px;line-height:1.2;letter-spacing:-.02em;margin:0 0 14px}
+h2{font-size:24px;margin:44px 0 12px;letter-spacing:-.01em}
+h3{font-size:17px;margin:26px 0 8px}
+.lede{font-size:19px;color:var(--mut);margin:0 0 26px}
+pre{background:var(--pnl);border:1px solid var(--ln);border-radius:10px;padding:16px;overflow:auto;font-size:14px}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+.tag{display:inline-block;background:#12203a;border:1px solid var(--ln);color:var(--ac);
+border-radius:999px;padding:3px 11px;font-size:13px;margin:0 6px 8px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin:24px 0}
+.card{background:var(--pnl);border:1px solid var(--ln);border-radius:12px;padding:18px}
+.card h3{margin-top:0}
+.mut{color:var(--mut)}
+table{width:100%;border-collapse:collapse;margin:18px 0;font-size:15px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--ln)}
+th{color:var(--mut);font-weight:600}
+footer{border-top:1px solid var(--ln);padding:30px 0;color:var(--mut);font-size:14px}
+.btn{display:inline-block;background:linear-gradient(135deg,var(--ac),var(--ac2));color:#04101d;
+font-weight:700;padding:11px 20px;border-radius:9px;margin:6px 8px 6px 0}
+.btn:hover{text-decoration:none;opacity:.92}
+.btn2{display:inline-block;border:1px solid var(--ln);color:var(--tx);padding:11px 20px;border-radius:9px}
+</style>
+</head>
+<body>
+<header><div class="wrap bar">
+  <span class="brand">AI Trading Agent</span>
+  <nav><a href="index.html">Home</a><a href="ai-trading-agent.html">AI Trading Agent</a><a href="ai-stock-scanner.html">Stock Scanner</a><a href="ai-stock-picker.html">Stock Picker</a><a href="ai-stock-prediction.html">Prediction</a><a href="factor-screener.html">Factor Screener</a><a href="https://github.com/zeeekh35k/ai-trading-agent">GitHub</a></nav>
+</div></header>
+<main><div class="wrap">
+<h1>AI stock scanner</h1>
+<p class="lede">Scan a whole US universe, not a watchlist. Every candidate gets a factor
+score, and the filters that removed the rest are printed, not hidden.</p>
+
+<pre><code>ait scan --universe megacap --preset momentum -n 8</code></pre>
+
+<pre><code>Stock scanner - momentum - top 8
+  #  Symbol  Score    Close     1d     3m     6m    Vol    DollarVol
+  1  DIS       1.13   131.70   -0.5%   21.3%   32.7%  23.3%  $1,422,507,238
+  2  V         0.94   429.40   -0.3%   14.6%   33.7%  22.7%  $2,887,456,102
+  3  LLY       0.91  1374.86    0.4%   20.9%   21.7%  30.6%  $4,435,823,901
+  4  MA        0.91   661.33   -0.3%   15.3%   35.4%  23.0%  $1,960,861,774
+  5  PG        0.78   173.06   -0.4%   19.2%   17.3%  20.9%  $1,600,913,380</code></pre>
+
+<h2>What the scanner measures</h2>
+<table>
+<tr><th>Factor</th><th>Computed from</th><th>Direction</th></tr>
+<tr><td>Momentum</td><td>3-month and 6-month total return, 60/40 blend</td><td>Higher wins</td></tr>
+<tr><td>Trend</td><td>Last close over the 50-day mean</td><td>Higher wins</td></tr>
+<tr><td>Stability</td><td>Annualised 60-day volatility</td><td>Lower wins</td></tr>
+<tr><td>Liquidity</td><td>Log of 30-day average dollar volume</td><td>Higher wins</td></tr>
+<tr><td>Reversal</td><td>Drawdown from the 52-week high</td><td>Deeper wins</td></tr>
+</table>
+
+<h2>Filters you can see</h2>
+<pre><code>--min-dollar-vol 5000000   # 30-day average dollar volume floor
+--min-price 3              # penny stocks out
+--max-vol 1.20             # 120% annualised volatility ceiling</code></pre>
+
+<p>Every factor is a cross-sectional z-score clipped at plus or minus three, so a single
+outlier cannot own the ranking.</p>
+
+<p><a class="btn" href="https://github.com/zeeekh35k/ai-trading-agent">Get the scanner</a></p>
+
+</div></main>
+<footer><div class="wrap">
+  <p>AI Trading Agent — open source, MIT. Not investment advice. Trading involves risk of loss.</p>
+  <p>Derived from an MIT-licensed project; see <a href="https://github.com/zeeekh35k/ai-trading-agent/blob/main/NOTICE">NOTICE</a>.
+  <a href="https://github.com/zeeekh35k/ai-trading-agent">GitHub</a></p>
+</div></footer>
+</body>
+</html>
