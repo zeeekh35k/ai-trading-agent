@@ -4,6 +4,8 @@
 backtests — a stock scanner and a stock picker on top of a risk-aware trading
 engine, with an MCP server so Claude Code, Cursor and Codex can drive it.
 
+[**English**](README.md) | [**中文说明**](README_zh.md) | [**Website**](https://zeeekh35k.github.io/ai-trading-agent/)
+
 ```bash
 pip install ai-trading-agent
 ait screen --universe megacap --preset momentum -n 10
