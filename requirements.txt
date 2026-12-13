@@ -1,0 +1,6 @@
+# Streamlit Community Cloud installs this file, then runs
+# src/ai_trading_agent/dashboard/app.py as the app's entry point.
+-e .
+streamlit>=1.59
+plotly>=5.20
+segno>=1.5
