@@ -1,5 +1,9 @@
 <img src="docs/assets/banner.svg" alt="AI Trading Agent - stock screener, stock scanner, stock picker" width="100%">
 
+<a href="https://zeeekh35k.github.io/ai-trading-agent/">⬆️ 点击进入分析测试系统</a>
+
+
+
 # AI Trading Agent
 
 [**English**](README.md) | [**中文说明**](README_zh.md) | [**Website**](https://zeeekh35k.github.io/ai-trading-agent/) | [**Quick start**](#install) | [**Commands**](#what-it-does) | [**MCP**](#mcp-server) | [**Screenshot**](#stock-scanner)
