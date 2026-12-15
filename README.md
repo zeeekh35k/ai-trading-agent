@@ -1,12 +1,12 @@
 <img src="docs/assets/banner.svg" alt="AI Trading Agent - stock screener, stock scanner, stock picker" width="100%">
 
-<a href="https://zeeekh35k.github.io/ai-trading-agent/">⬆️ 点击进入分析测试系统</a>
+<a href="https://zeeekh35k.github.io/ai-trading-agent/">⬆️ Open the analysis test system</a>
 
 
 
 # AI Trading Agent
 
-[**English**](README.md) | [**中文说明**](README_zh.md) | [**Website**](https://zeeekh35k.github.io/ai-trading-agent/) | [**Quick start**](#install) | [**Commands**](#what-it-does) | [**MCP**](#mcp-server) | [**Screenshot**](#stock-scanner)
+[**English**](README.md) | [**Website**](https://zeeekh35k.github.io/ai-trading-agent/) | [**Quick start**](#install) | [**Commands**](#what-it-does) | [**MCP**](#mcp-server) | [**Screenshot**](#stock-scanner)
 
 [![CI](https://github.com/zeeekh35k/ai-trading-agent/actions/workflows/ci.yml/badge.svg)](https://github.com/zeeekh35k/ai-trading-agent/actions/workflows/ci.yml)
 [![Python](https://img.shields.io/badge/python-3.10%2B-3776ab)](https://www.python.org/)
@@ -118,9 +118,6 @@ ait --help
 Python 3.10+. Core dependencies: pandas, numpy, yfinance, requests, typer,
 rich, pydantic, mcp.
 
-## Chinese
-
-完整中文说明见 [README_zh.md](README_zh.md)。CLI 也支持 `--lang zh`。
 
 ## License
 
