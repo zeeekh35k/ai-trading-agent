@@ -1,4 +1,4 @@
-<img src="docs/assets/banner.svg" alt="AI Trading Agent - stock screener, stock scanner, stock picker" width="100%">
+<a href="https://zeeekh35k.github.io/ai-trading-agent/"><img src="docs/assets/banner.svg" alt="AI Trading Agent - stock screener, stock scanner, stock picker" width="100%"></a>
 
 <a href="https://zeeekh35k.github.io/ai-trading-agent/">⬆️ Open the analysis test system</a>
 
