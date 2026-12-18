@@ -123,3 +123,5 @@ rich, pydantic, mcp.
 
 MIT. This is a derivative work — see [NOTICE](NOTICE) for the original project
 and the list of modifications.
+
+<!-- Last updated: 2026-12-18 -->
