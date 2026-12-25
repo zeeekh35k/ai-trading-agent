@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://zeeekh35k.github.io/moli/"><img src="docs/assets/banner.svg" alt="moli" width="100%"></a>
+  <a href="https://zeeekh35k.github.io/moli/"><img src="https://github.com/zeeekh35k/moli/raw/main/docs/assets/banner.svg" alt="moli" width="100%"></a>
 </p>
 
 <p align="center"><a href="https://zeeekh35k.github.io/moli/"><b>⬆ Essential Tutorial Docs</b></a></p>
